@@ -1,0 +1,17 @@
+派工回報 Android 防截圖：測試版說明
+
+本套件包含不含原簽章金鑰的 Android 原始專案、測試打包流程及提示文字更新的網頁。不是正式 APK，未在 Android 手機或 GitHub Actions 實測。
+
+建立測試 APK（請先在私人測試儲存庫操作）：
+1. 將 dispatch-app-secure.zip 上傳至儲存庫根目錄。它是原始碼，勿解壓後再上傳另一份。
+2. 在儲存庫建立 .github/workflows/build.yml，內容使用本套件的 build.yml。
+3. 在 Actions 選 Build Android test APK，按 Run workflow。完成後下載 dispatch-test-apk，解壓縮取得 app-debug.apk。
+4. debug APK 的簽章只是測試用途，不能拿來正式發布；不保證可覆蓋先前簽章的 App。不要為安裝而刪除現有 App 或資料，先備份並確認簽章。
+
+網頁：index.html 只修改提示文字。上傳前請與正在使用的版本逐一比對；請保留舊版。它不會自動部署，也不能保證與正在使用的線上版本一致。
+
+請先用測試資料驗證：Microsoft 登入及 OneDrive、派工連結、拍照與相簿、備份下載與還原、Excel、離線與重連、防截圖和錄影。App 與 Chrome 的本機資料分開；公司 Microsoft 設定可能阻擋 WebView 登入。Chrome 開啟同一網址不受 App 防截圖保護。
+
+新版不再自動刪除拍照原檔，避免尚未保存即遺失；照片可能留在相簿，需由使用者依公司政策安全處理。安全存檔介面依 WebView 功能與來源限制，最多約 12MB 原始資料；不支援時會提示，請實機驗證備份與 Excel。
+
+原 ZIP 的簽章金鑰與密碼已排除，舊檔或 Git 歷史不會因此消失。若原密鑰可能已外洩，應請 IT 評估。正式發布使用自行妥善保管的簽章金鑰，並另行設定安全的簽章流程。此專案不宣稱已通過資安稽核。
