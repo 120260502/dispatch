@@ -594,35 +594,33 @@ return (s,status,valid)=>{
 }
 })();
 function trBox(note,out,task){
- let rev=0,timer,auto='',manual=false,source=note.value.trim(),ime=false;
+ let rev=0,timer,auto='',manual=false,source=note.value.trim();
  const tip=h('p',{class:'mute trtip',role:'status'}),status=t=>tip.textContent=t;
  const set=v=>{auto=v;out.value=v;if(out.grow)out.grow()};
- const btn=h('button',{type:'button',class:'alt trget'},'翻譯 / Dịch');
+ const btn=h('button',{type:'button',class:'alt trget',hidden:true},'重新翻譯 / Dịch lại');
  const start=async()=>{
- clearTimeout(timer);const id=++rev,s=note.value.trim();if(ime)return;
+ clearTimeout(timer);const id=++rev,s=note.value.trim();
  if(!s){status('請先輸入原文 / Nhập nội dung');return}
  if(manual&&out.value.trim()&&!confirm('覆蓋手動譯文？ / Ghi đè bản dịch thủ công?'))return;
- source=s;manual=false;set('');status('準備翻譯 / Đang chuẩn bị…');
+ source=s;manual=false;btn.hidden=true;set('');status('準備翻譯 / Đang chuẩn bị…');
  const valid=()=>id===rev&&s===note.value.trim()&&!manual&&note.isConnected;
  try{const v=await fullTranslate(s,t=>{if(valid())status(t)},valid);
  if(!valid())return;
  set(v);
  const numbers=x=>(x.normalize('NFKC').match(/[0-9]+(?:[.,][0-9]+)*/g)||[]).join('|');
- status((numbers(s)!==numbers(v)?'⚠ 數字有變動 / Kiểm tra số liệu. ':'')+'機器翻譯，請核對數量、否定詞及放行狀態。 / Kiểm tra số lượng, từ phủ định và trạng thái xuất hàng.');
- }catch(e){if(valid())status((navigator.onLine===false?'網路已中斷 / Mất kết nối · ':'翻譯失敗，按翻譯重試 / Nhấn Dịch để thử lại · ')+e.message)}
+ status(numbers(s)!==numbers(v)?'⚠ 數字和原文不同，請核對 / Số liệu khác bản gốc, hãy kiểm tra':'');
+ }catch(e){if(valid()){btn.hidden=false;status((navigator.onLine===false?'網路已中斷 / Mất kết nối · ':'翻譯失敗，不影響送出 / Chưa dịch được, vẫn có thể gửi · ')+e.message)}}
  };
  function changed(){
  clearTimeout(timer);rev++;
- if(manual&&out.value.trim()){status(source===note.value.trim()?'':'原文已變更，舊譯文不會送出。按翻譯或手動修訂。 / Bản dịch cũ sẽ không được gửi.');return}
- set('');status('');if(!ime&&note.value.trim())timer=setTimeout(start,650)
+ if(manual&&out.value.trim()){const y=source===note.value.trim();btn.hidden=y;status(y?'':'原文已變更，舊譯文不會送出。請重新翻譯或自己修改。 / Bản dịch cũ sẽ không được gửi.');return}
+ btn.hidden=true;set('');status('');if(note.value.trim())timer=setTimeout(start,650)
  }
- note.addEventListener('compositionstart',()=>{ime=true;clearTimeout(timer);rev++});
- note.addEventListener('compositionend',()=>{ime=false;changed()});
  note.addEventListener('input',changed);
- out.addEventListener('input',()=>{rev++;clearTimeout(timer);manual=!!out.value.trim();source=note.value.trim();status('')});
+ out.addEventListener('input',()=>{rev++;clearTimeout(timer);manual=!!out.value.trim();source=note.value.trim();btn.hidden=true;status('')});
  btn.onclick=start;
  out.setAttribute('aria-label',(task||'')+' 翻譯 / Bản dịch');
- return {el:[h('label',{htmlFor:out.id||null},'翻譯 / Bản dịch'),out,tip,btn,h('p',{class:'mute'},'首次自動下載：中→越約 77 MB，越→中約 52 MB。建議 Wi-Fi。 / Lần đầu nên dùng Wi-Fi.')],
+ return {el:[h('label',{htmlFor:out.id||null},'翻譯 / Bản dịch'),out,tip,btn],
  get:()=>{const s=note.value.trim(),v=out.value.trim();return s&&v&&source===s?s+(manual?TRM:MTR)+v:s||(!source&&manual?v:"")}}
 }
 
