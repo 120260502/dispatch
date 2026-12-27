@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>翻譯測試</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbfbfc;color:#111;font:16px/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}main{max-width:560px;margin:auto;padding:18px}
+h1{font-size:28px;margin:0 0 4px}p{margin:0 0 12px}.m{color:#5f646c;font-size:14px}.c{background:#fff;border:1.5px solid #e9e9ec;border-radius:24px;padding:18px;margin-bottom:14px}
+label{display:block;font-weight:700;margin:0 0 6px}textarea{width:100%;min-height:110px;padding:12px;border:1.5px solid #c9ccd2;border-radius:16px;font:inherit;background:#fff;color:#111;margin-bottom:14px}
+button{min-height:48px;padding:8px 18px;border:0;border-radius:99px;background:#00806f;color:#fff;font:inherit;font-weight:700}button.a{background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px #dcdde1;font-weight:500;text-align:left}.s{display:flex;flex-wrap:wrap;gap:8px}
+.bar{height:10px;border-radius:9px;background:#dcdde1;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:#00806f}#st{font-weight:700;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:0;color:#44474d}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>翻譯測試</h1><p class="m">中文翻越南文、越南文翻中文。文字只在這支手機裡翻，不會送出去。這一頁和派工系統無關。</p>
+<div class="c"><p id="st" role="status">第一次要先下載翻譯檔，請連 Wi-Fi。</p><div class="bar"><i id="pg"></i></div><div class="s"><button id="zv">下載「中 → 越」約 89 MB</button><button id="vz">下載「越 → 中」約 71 MB</button></div></div>
+<div class="c"><label for="i">輸入中文或越南文</label><textarea id="i" placeholder="打完會自動翻"></textarea><label for="o">翻譯</label><textarea id="o" readonly></textarea><p class="m" id="t"></p></div>
+<div class="c"><p><b>點一句來試</b></p><div class="s" id="ex"></div></div>
+<div class="c"><p><b>紀錄</b>（失敗時請截圖這裡）</p><pre id="log"></pre></div>
+</main><script>
+(()=>{'use strict';
+const $=i=>document.getElementById(i),CDN='https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/',ENG='https://cdn.jsdelivr.net/npm/@browsermt/bergamot-translator@0.4.9/worker/',HAN=/[\u3400-\u9fff]/;
+// [檔名, 大小]；順序：模型、詞表、字彙（可能分成來源和目標兩份）
+const M={
+ 'zh-en':[['20260522194230--6ca6db97-6bce-4110-981f-350e15965675--8323efd2-43e9-4886-9f60-35870d1744ea.bin',43849787],['20260522194215--6c386193-432a-422f-be5f-3cad0977e52b--a52e4a54-5f80-43ce-b873-1bc792ec1483.bin',6385944],['20260522194213--ad6a9ed2-06ed-4c72-b6ba-aa4492bd582f--72fab356-41da-4bd6-a22c-aa5456ba3ea1.spm',769669],['20260522194217--5e1d7df1-80a8-4142-ae9d-0ff51b8c2fbc--5e39a274-9805-4d87-a950-39b3d95aac93.spm',812572]],
+ 'en-vi':[['20260522192834--e5c737d0-a39d-4bb8-8832-2bcc5ef45e5c--991fc4d6-87c3-476d-b879-ddeff0b6cae0.bin',31561787],['20260522192836--32f34bd8-c481-4c26-aad9-eeddaac9cd79--cd40019d-37ce-4a14-8f11-ccddc804e7a2.bin',4597684],['20260522192839--8cf85580-732e-484a-8b75-7417bbef3c69--a5f5c4c0-3c8f-452d-ba95-68948247d1a4.spm',785200]],
+ 'vi-en':[['ac5d5553-78cd-4b5a-846a-a51c07f148e3.bin',17141051],['32d8a39d-acdd-4511-926e-b106875ae125.bin',3910184],['e182522d-4844-453c-81ba-7360522f7c1d.spm',757250]],
+ 'en-zh':[['20260522194155--76d2a34e-7ef2-4829-ac1a-a1319b852dc5--72be7771-db83-4218-bec5-44f021cbf00b.bin',43849787],['20260522194159--13a8d548-8d6a-46f6-ab8d-ea19098b7fe8--6cf4bdcb-dbe5-4e2d-af40-a02b440fdcc9.bin',4057188],['20260522194144--b93467f8-2c0b-43f4-a662-19cae5c7f899--ae44a945-6ed0-44d2-88ac-d4b9c25f6c3a.spm',803694],['20260522194157--52f509a0-ac8b-48bf-ba9f-0c61a064a00a--85418cc0-208e-440b-ac6f-c56d242ca430.spm',751671]]};
+const PATH={zv:['zh-en','en-vi'],vz:['vi-en','en-zh']},NAME={zv:'中 → 越',vz:'越 → 中'},t0=performance.now();
+const log=x=>{$('log').textContent+=((performance.now()-t0)/1000).toFixed(1)+' 秒　'+x+'\n'},say=x=>{$('st').textContent=x;log(x)};
+let W=null,seq=0,ready='',busy=false,last='';const wait=new Map();
+const call=(name,...args)=>new Promise((ok,no)=>{const id=++seq;wait.set(id,{ok,no});W.postMessage({id,name,args})});
+async function engine(){if(W)return;say('載入翻譯引擎…');const r=await fetch(ENG+'translator-worker.js');if(!r.ok)throw new Error('引擎下載失敗 '+r.status);
+  const src='const __i=self.importScripts.bind(self);self.importScripts=(...a)=>__i(...a.map(x=>new URL(x,'+JSON.stringify(ENG)+').href));\n'+(await r.text()).replace(/\b(self|globalThis)\.location\b/g,JSON.stringify(ENG));
+  const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));w.onmessage=({data:{id,result,error}})=>{const p=wait.get(id);wait.delete(id);if(!p)return;error?p.no(new Error(error.name+'：'+error.message)):p.ok(result)};
+  w.onerror=e=>{const x=new Error('引擎錯誤：'+(e.message||'無法啟動'));for(const p of wait.values())p.no(x);wait.clear();W=null};W=w;try{await call('initialize',{cacheSize:0})}catch(e){w.terminate();W=null;throw e}log('引擎就緒')}
+async function file([n,size],tick){const u=CDN+n;let c=null;try{c=await caches.open('dispatch-tr-v1');const h=await c.match(u);if(h){const b=await h.arrayBuffer();if(b.byteLength===size){tick(size);return b}await c.delete(u)}}catch(e){}
+  const r=await fetch(u);if(!r.ok)throw new Error('翻譯檔下載失敗 '+r.status);const rd=r.body.getReader(),b=new Uint8Array(size);let p=0;for(;;){const{done,value}=await rd.read();if(done)break;if(p+value.length>size)throw new Error('翻譯檔大小不符');b.set(value,p);p+=value.length;tick(value.length)}if(p!==size)throw new Error('翻譯檔不完整 '+p+'/'+size);
+  if(c)try{await c.put(u,new Response(b))}catch(e){log('沒有空間保存，下次要重新下載')}return b.buffer}
+async function load(d){if(ready===d)return;const all=PATH[d].flatMap(k=>M[k]),tot=all.reduce((a,x)=>a+x[1],0);let got=0,show=0;$('pg').style.width='0';await engine();
+  if(ready){for(const k of PATH[ready]){const[from,to]=k.split('-');await call('freeTranslationModel',{from,to})}ready=''}
+  say('下載「'+NAME[d]+'」…');for(const k of PATH[d]){const b=[];for(const f of M[k])b.push(await file(f,n=>{got+=n;const q=Math.floor(got/tot*100);if(q!==show){show=q;$('pg').style.width=q+'%';$('st').textContent='下載「'+NAME[d]+'」 '+q+'%'}}));const[from,to]=k.split('-');log('載入 '+k);await call('loadTranslationModel',{from,to},{model:b[0],shortlist:b[1],vocabs:b.slice(2),qualityModel:null})}
+  ready=d;say('「'+NAME[d]+'」可以用了')}
+async function go(d){if(busy)return;busy=true;$('zv').disabled=$('vz').disabled=true;try{await load(d)}catch(e){say('失敗：'+e.message)}finally{busy=false;$('zv').disabled=$('vz').disabled=false}const s=$('i').value.trim();if(ready===d&&s&&(HAN.test(s)?'zv':'vz')===d)tr()}
+async function tr(){const s=$('i').value.trim();if(!s){$('o').value='';return}const d=HAN.test(s)?'zv':'vz';if(busy)return;if(ready!==d){$('o').value='';$('st').textContent='請先按下載「'+NAME[d]+'」';return}
+  busy=true;last=s;const a=performance.now();try{const m=PATH[d].map(k=>{const[from,to]=k.split('-');return{from,to}}),r=await call('translate',{models:m,texts:[{text:s,html:false}]}),v=r[0].target.text;$('o').value=v;$('t').textContent='花了 '+((performance.now()-a)/1000).toFixed(2)+' 秒';log(s+' → '+v)}catch(e){say('翻譯失敗：'+e.message)}finally{busy=false;if($('i').value.trim()!==last)tr()}}
+let w;$('i').oninput=()=>{clearTimeout(w);w=setTimeout(tr,600)};$('zv').onclick=()=>go('zv');$('vz').onclick=()=>go('vz');
+$('ex').append(...['確認完成','測試正常，但是機台有一點怪聲，明天早上再檢查一次','封口強度不足，需要重新調整溫度','還有兩箱待檢驗，下午四點前完成','Xác nhận hoàn tất','Máy kêu to bất thường, tôi đã dừng máy và báo tổ trưởng','Màng bị nhăn ở mép, cần kiểm tra lại độ căng','Còn 2 thùng chưa kiểm tra, chiều nay sẽ làm xong'].map(x=>{const b=document.createElement('button');b.className='a';b.textContent=x;b.onclick=()=>{$('i').value=x;tr();scrollTo(0,0)};return b}));
+log(navigator.userAgent.slice(0,140));if(!window.WebAssembly||!window.Worker)say('這支手機的瀏覽器不支援')})();
+</script></body></html>
