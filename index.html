@@ -84,7 +84,7 @@ nav button[aria-current=page]{background:var(--done-bg);color:var(--done-ink)}
 @media(max-width:400px){.legend{gap:6px 8px;justify-content:space-between}.legend i{margin-right:4px}}
 /* ===== 白底卡片外觀（只改樣式；刪掉這一段就恢復原本外觀） ===== */
 :root{--bg:#fbfbfc;--ink:#111;--navy:#111;--mute:#666b73;--line:#e9e9ec;--edge:#c9ccd2;--teal:#00806f;--done:#00897b;--done-bg:#dff5ef;--done-ink:#00604f;--doing-bg:#e1ecff;--doing-ink:#1148a8;--fail-bg:#ffe3e1;--fail-ink:#b3161b;--wait-bg:#f0f0f2;--wait-ink:#44474d;--s1:none}
-header{background:#fff;box-shadow:none}header b{color:#111}header button{background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px var(--line)}
+header{background:#fff;box-shadow:none}header img{width:210px}header b{color:#111}header button{background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px var(--line)}
 h1{font-size:30px;font-weight:800;color:#111;letter-spacing:.01em}h2{color:#111}
 .card{background:#fff;border:1.5px solid var(--line);border-radius:24px}
 details.card{overflow:hidden}details.card>summary{border-radius:24px;min-height:72px;font-weight:700}details.card[open]{background:#f4f4f5}details.card[open]>summary{background:#fff;border-radius:0 0 24px 24px;margin-bottom:16px}details.card>summary::after{border-color:#111}
@@ -105,7 +105,7 @@ tr:has(.已完成){--c:#00897b}tr:has(.處理中){--c:#1f63e0}tr:has(.無法完�
 .cart{border-radius:99px;background:#111}dialog{border-radius:28px}
 .cbar{background:#dcdde1}nav{background:#fff;border:1.5px solid var(--line);border-radius:99px}nav button{border-radius:99px;color:var(--mute)}nav button[aria-current=page]{background:#111;color:#fff}
 @media(min-width:721px){.card.tbl{background:#fff;border:1.5px solid var(--line);border-radius:24px;overflow:hidden}th{background:#f4f4f5;color:#44474d}tbody td:first-child{box-shadow:inset 6px 0 0 var(--c,#ccc);padding-left:24px}tbody tr:hover{background:#f8f8f9}}
-@media(max-width:720px){h1{font-size:30px}.kpi b{font-size:52px}
+@media(max-width:720px){header img{width:min(45vw,190px)}h1{font-size:30px}.kpi b{font-size:52px}
 tbody tr{counter-increment:n;position:relative;overflow:hidden;grid-template-columns:44px 1fr auto;gap:2px 10px;padding:18px 18px 18px 20px;margin-bottom:14px;background:#fff;border:1.5px solid var(--line)!important;border-radius:24px}
 tbody tr::before{content:counter(n);grid-area:1/1/4/2;align-self:start;font:italic 800 32px/1.1 DNumI,Roboto,DNum,sans-serif;color:var(--c,#111);text-align:center}
 tbody tr::after{content:"";position:absolute;left:0;top:18px;bottom:18px;width:5px;border-radius:0 5px 5px 0;background:var(--c,#ccc)}
