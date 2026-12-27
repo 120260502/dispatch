@@ -539,87 +539,26 @@ let PZ=null,PV=null;function phr(t){if(!PZ){PZ=new Map;PV=new Map;for(const[z,v]
   const zh=HAN.test(t),m=zh?PZ:PV;let o='',ok=false;for(const[i,p]of t.split(/([、，,；;。\n]+)/).entries()){if(i%2){o+=/\n/.test(p)?'\n':zh?(p[0]==='。'?'. ':', '):'，';continue}if(!flat(p))continue;const v=m.get(flat(p))||GR[zh?0:1](p);if(!v)return'';ok=true;o+=v}return ok?o.replace(/[，,.\s]+$/,''):''}
 // 回傳文字＝翻好；false＝要先下載語言包；null＝這支手機不支援
 const TDEV={};async function devTr(t,get){if(!('Translator'in self))return null;const zh=HAN.test(t),o=zh?{sourceLanguage:'zh-Hant',targetLanguage:'vi'}:{sourceLanguage:'vi',targetLanguage:'zh-Hant'},k=o.targetLanguage;if(!TDEV[k]){const a=await Translator.availability(o);if(a==='unavailable')return null;if(a!=='available'&&!get)return false;TDEV[k]=Translator.create(o);TDEV[k].catch(()=>{delete TDEV[k]})}return(await(await TDEV[k]).translate(t)).trim()||null}
-const fullTranslate=(()=>{
-// 模型：Mozilla Firefox Translations（MPL-2.0）的公開副本，固定版本並核對 SHA-256
-const CDN='https://huggingface.co/rjwittams/firefox-translations-models/resolve/e7a627fed160d6cfd29b387fda1a6372802b2a6f/models/',ENG='https://cdn.jsdelivr.net/npm/@browsermt/bergamot-translator@0.4.9/worker/',CC='https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js';
-// [檔名, 壓縮後大小, SHA-256]；順序：模型、詞表、字彙（可能分成來源和目標兩份）
-const D=(d,a)=>a.map(([f,n,h])=>[d+'/exported/'+f+'.gz',n,h]),M={
- 'zh-en':D('zh-en/cjk_icu_base_LQeOIbF7Sbq3XA8lsRPotw',[['model.zhen.intgemm.alphas.bin',44369188,'820f50dc36b1e25c97208fff0470bae7fda62bd6f371c4c4bf94947a9de58497'],['lex.50.50.zhen.s2t.bin',4824122,'b1bef5f75f5068877afdb2db0eeb670129165976bfa2af4889928f59c264b7b9'],['vocab.zhen.spm',738862,'fd0cc08ddcbe480e3be06e6a86cb8aaf75f946263a5d9fc7d2773a197990cfb2']]),
- 'en-vi':D('en-vi/test_prompsit_Ep8JhBQ3QRizDT91JVy8KQ',[['model.envi.intgemm.alphas.bin',24244705,'0c0c339e218ca55ee577e4f0f800ba5bd0ad57f76ac940978e95663cf36bbe4a'],['lex.50.50.envi.s2t.bin',2246027,'12e8809c89d33dd1052c1619733d84fb7be9f49e5e72102e71fcf9f13c47737a'],['vocab.envi.spm',400183,'497f3de63d59fd9f89bafc5e215e5cc8a308981f49a94de813c8fd0490885e25']]),
- 'vi-en':D('vi-en/spring-2024_Nc0SHbrgQaiFt4_FmKBXOA',[['model.vien.intgemm.alphas.bin',12914609,'30239a051e58cbc0f8e256b46b9234a2a59b714bb09c091897f92786942e9861'],['lex.50.50.vien.s2t.bin',1887658,'46a1a63af1fc0828e34ee23a2b2bc3daecf8ea30681a1b21dcb2461c61d1076f'],['vocab.vien.spm',375643,'cb532c07aeeb22e22f1319b0cff91659e7e8a8bbfd67b18f1eb513d277368474']]),
- 'en-zh':D('en-zh/llmaat_finetune10M_qe8_f2_ByQcSxGXQRqGi-UTxYE43g',[['model.enzh.intgemm.alphas.bin',33375922,'7f255403b3bb2502f08ac4d5ca397a8a5a13f899d2f2e987a4934e089d241d16'],['lex.50.50.enzh.s2t.bin',2536039,'806f75821c0b838f4a8f4afe5bab3db8289cb7e5187753ba04c3bceadd75687a'],['srcvocab.enzh.spm',407784,'7846e3c236388390f4e5d321f8413d67f34c1bab5f066165eeb673bfd07607cc'],['trgvocab.enzh.spm',425748,'4d641ce165b1f8478ee2ffb5149d2d46fab3779dc8fa1e9b97f9af1d2206c091']])};
-const PATH={zv:['zh-en','en-vi'],vz:['vi-en','en-zh']},NAME={zv:'中 → 越',vz:'越 → 中'},t0=performance.now();
-const log=()=>{},say=x=>listener(x);let listener=()=>{};
-let W=null,seq=0,ready='',busy=false,last='';const wait=new Map();
-const call=(name,...args)=>new Promise((ok,no)=>{
- const id=++seq,w=W;
- const timer=setTimeout(()=>{wait.delete(id);w?.terminate();if(W===w){W=null;ready=''}no(Error('引擎逾時，請重試 / Hết thời gian chờ'))},90000);
- const done=f=>v=>{clearTimeout(timer);wait.delete(id);f(v)};
- wait.set(id,{ok:done(ok),no:done(no)});
- try{w.postMessage({id,name,args})}catch(e){done(no)(e)}
-});
-async function engine(){if(W)return;say('載入翻譯引擎…');const r=await fetch(ENG+'translator-worker.js',{integrity:'sha256-kCV6+e4HWJg1Ab3Od8p+wWjNc2DUaJKYwgqBsCUda2I='});if(!r.ok)throw new Error('引擎下載失敗 '+r.status);
-  const src='const __i=self.importScripts.bind(self);self.importScripts=(...a)=>__i(...a.map(x=>new URL(x,'+JSON.stringify(ENG)+').href));\n'+(await r.text()).replace(/\b(self|globalThis)\.location\b/g,JSON.stringify(ENG));
-  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));let w;try{w=new Worker(url)}finally{URL.revokeObjectURL(url)}w.onmessage=({data:{id,result,error}})=>{const p=wait.get(id);wait.delete(id);if(!p)return;error?p.no(new Error(error.name+'：'+error.message)):p.ok(result)};
-  w.onerror=e=>{if(W!==w)return;w.terminate();const x=new Error('引擎錯誤：'+(e.message||'無法啟動'));for(const p of wait.values())p.no(x);wait.clear();W=null;ready=""};W=w;try{await call('initialize',{cacheSize:0})}catch(e){w.terminate();W=null;throw e}log('引擎就緒')}
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),unzip=b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-async function file([n,size,sum],tick){const u=CDN+n;let c=null;try{c=await caches.open('dispatch-tr-v1');const h=await c.match(u);if(h){const b=await h.arrayBuffer();if(b.byteLength===size&&hex(await crypto.subtle.digest('SHA-256',b))===sum){tick(size);return unzip(b)}await c.delete(u)}}catch(e){}
-  const r=await fetch(u,{referrerPolicy:'no-referrer',...(typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(300000)}:{})});if(!r.ok)throw new Error('翻譯檔下載失敗 '+r.status);const rd=r.body.getReader(),b=new Uint8Array(size);let p=0;for(;;){const{done,value}=await rd.read();if(done)break;if(p+value.length>size){await rd.cancel();throw new Error('模型超出預期大小，請確認網路未改寫檔案。')}b.set(value,p);p+=value.length;tick(value.length)}if(p!==size)throw new Error('翻譯檔不完整 '+p+'/'+size);
-  if(hex(await crypto.subtle.digest('SHA-256',b))!==sum)throw new Error('翻譯檔內容核對不符');if(c)try{await c.put(u,new Response(b))}catch(e){log('沒有空間保存，下次要重新下載')}return unzip(b)}
-// 模型只懂簡體：送進去前繁轉簡，出來後簡轉繁（台灣用詞）
-let T2S=null,S2T=null;const cc=()=>T2S&&S2T?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src=CC;e.crossOrigin='anonymous';e.integrity='sha256-oub59f+nO+trUsaWNRn8U6gTt7MLHySjY0p5J+j1gVY=';e.onload=()=>{try{T2S=OpenCC.Converter({from:'twp',to:'cn'});S2T=OpenCC.Converter({from:'cn',to:'twp'});log('繁簡轉換就緒');ok()}catch(x){no(x)}};e.onerror=()=>no(new Error('繁簡轉換下載失敗'));document.head.append(e)});
-async function load(d){if(ready===d&&W)return;if(!globalThis.crypto?.subtle||typeof DecompressionStream==='undefined')throw Error('請使用支援解壓縮的新版瀏覽器並以 HTTPS 開啟');const all=PATH[d].flatMap(k=>M[k]),tot=all.reduce((a,x)=>a+x[1],0);let got=0,show=0;await engine();await cc();
-  if(ready){for(const k of PATH[ready]){const[from,to]=k.split('-');await call('freeTranslationModel',{from,to})}ready=''}
-  say('載入模型 / Đang tải · '+NAME[d]);for(const k of PATH[d]){const b=[];for(const f of M[k])b.push(await file(f,n=>{got+=n;const q=Math.floor(got/tot*100);if(q!==show){show=q;say(NAME[d]+' · '+q+'%')}}));const[from,to]=k.split('-');log('載入 '+k);await call('loadTranslationModel',{from,to},{model:b[0],shortlist:b[1],vocabs:b.slice(2),qualityModel:null})}
-  ready=d;say('「'+NAME[d]+'」可以用了')}
-let queue=Promise.resolve();
-const has=async d=>{if(ready===d)return true;try{const c=await caches.open('dispatch-tr-v1');for(const f of PATH[d].flatMap(k=>M[k]))if(!await c.match(CDN+f[0]))return false;return true}catch(e){return false}};
-const go=(s,status,valid)=>{
- listener=status;const job=queue.then(async()=>{
- if(!valid())return '';
- const d=HAN.test(s)?'zv':'vz';let loaded=false;
- listener=status;
- try{
- await load(d);loaded=true;
- if(!valid())return '';
- status('整句翻譯中 / Đang dịch…');
- const models=PATH[d].map(k=>{const [from,to]=k.split('-');return {from,to}});
- const r=await call('translate',{models,texts:[{text:d==='zv'?T2S(s):s,html:false}]});
- const v=r[0].target.text.trim();
- if(!v)throw Error('無譯文 / Không có bản dịch');
- return d==='vz'?S2T(v).replace(/,\s*(?=[\u3400-\u9fff])/g,'，'):v;
- }catch(e){if(!loaded||!W){W?.terminate();W=null;ready=''}throw e}
- finally{if(listener===status)listener=()=>{}}
- });
- queue=job.catch(()=>{});return job
-};go.has=has;return go
-})();
-// 翻譯欄：常用短句用固定對照；其他整句在手機上翻。原文一定送出
+// 翻譯欄：常用短句用固定對照，不用下載；其他整句送出後由看板的「派工翻譯」翻
+try{globalThis.caches?.delete('dispatch-tr-v1').catch(()=>{})}catch(e){}
 function trBox(note,out,task){
- let n=0,timer=0,auto='',kind='',src='',old=false;
- const tip=h('p',{class:'mute trtip',role:'status'}),say=(z,v)=>tip.replaceChildren(...(z?B(z,v):[])),own=()=>!!out.value.trim()&&out.value!==auto,set=(v,k='')=>{auto=v;kind=v?k:'';out.value=v;if(out.grow)out.grow()},nums=x=>(x.normalize('NFKC').match(/\d+(?:[.,]\d+)*/g)||[]).sort().join('|');
- const same=s=>{const q=phr(s);return q&&flat(q)!==flat(s)?q:''},skip=s=>{const q=phr(s);return q&&flat(q)===flat(s)||!HAN.test(s)&&!VNC.test(s.normalize('NFC'))&&!/[a-z]{2,}\s+[a-z]{2,}/i.test(s)};
- async function whole(s,ask){const k=++n,ok=()=>k===n&&s===note.value.trim()&&!own()&&note.isConnected,zh=HAN.test(s);
-  if(!ask&&!await fullTranslate.has(zh?'zv':'vz')){if(ok()){btn.replaceChildren(...B('下載整句翻譯（約 '+(zh?77:52)+' MB，只要一次，請連 Wi-Fi）','Tải chức năng dịch (khoảng '+(zh?77:52)+' MB, chỉ một lần, nên dùng Wi-Fi)'));btn.hidden=false;say('','')}return}
-  if(!ok())return;btn.hidden=true;say('翻譯中…','Đang dịch…');
-  try{const v=await fullTranslate(s,t=>{if(ok())say(t,'Đang chuẩn bị…')},ok);if(!ok()||!v)return;set(v,'m');
-   nums(s)!==nums(v)?say('⚠ 數字不一樣，請核對。機器翻譯，以原文為準。','⚠ Số liệu khác nhau, hãy kiểm tra. Bản dịch máy, lấy bản gốc làm chuẩn.'):say('機器翻譯，以原文為準，可以修改。','Bản dịch máy, lấy bản gốc làm chuẩn, có thể sửa.')}
-  catch(e){if(ok()){say('這次翻不出來，不影響回報，可以直接送出。（'+String(e.message).slice(0,60)+'）','Chưa dịch được, vẫn có thể gửi báo cáo.');btn.replaceChildren(...B('再試一次','Thử lại'));btn.hidden=false}}}
- function run(){clearTimeout(timer);timer=0;const s=note.value.trim();if(s===src)return;
-  if(own()){src=s;n++;old=!!s;return say('原文改過了，請確認翻譯還對不對。改過翻譯才會一起送出。','Nội dung đã đổi. Hãy sửa lại bản dịch, nếu không bản dịch cũ sẽ không được gửi.')}
-  src=s;n++;old=false;btn.hidden=true;set('');say('','');if(!s||skip(s))return;const q=same(s);if(q){set(q,'p');say('自動翻譯，可以直接修改','Đã dịch tự động, có thể sửa')}else whole(s)}
- const btn=h('button',{type:'button',class:'alt trget',hidden:true,onclick:()=>whole(note.value.trim(),true)});
- note.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(run,600)});
- out.addEventListener('input',()=>{old=false;if(own()){n++;src=note.value.trim();clearTimeout(timer);timer=0;btn.hidden=true;say('','')}});
+ let timer=0,auto='',src='',old=false;
+ const tip=h('p',{class:'mute trtip',role:'status'}),say=(z,v)=>tip.replaceChildren(...(z?B(z,v):[])),own=()=>!!out.value.trim()&&out.value!==auto,set=v=>{auto=v;out.value=v;if(out.grow)out.grow()};
+ function run(){clearTimeout(timer);timer=0;const s=note.value.trim();if(s===src)return;src=s;
+  if(own()){old=!!s;return say('原文改過了，請確認翻譯還對不對。改過翻譯才會一起送出。','Nội dung đã đổi. Hãy sửa lại bản dịch, nếu không bản dịch cũ sẽ không được gửi.')}
+  old=false;set('');say('','');if(!s)return;const q=phr(s);if(q){if(flat(q)!==flat(s)){set(q);say('自動翻譯，可以直接修改','Đã dịch tự động, có thể sửa')}return}
+  if(HAN.test(s)||VNC.test(s.normalize('NFC'))||/[a-z]{2,}\s+[a-z]{2,}/i.test(s))say('直接送出就好，主管那邊會自動翻譯。','Cứ gửi bình thường, bên quản lý sẽ tự động dịch.')}
+ note.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(run,500)});
+ out.addEventListener('input',()=>{old=false;if(own()){src=note.value.trim();clearTimeout(timer);timer=0;say('','')}});
  out.setAttribute('aria-label',(task?task+'的':'')+'翻譯 Bản dịch');
- return{el:[h('label',{htmlFor:out.id||null},B('翻譯','Bản dịch')),out,tip,btn],get:()=>{if(timer)run();const s=note.value.trim(),t=out.value.trim();return old?s:s&&t?s+(!own()&&kind==='m'?MTR:TRM)+t:s||t}}}
+ return{el:[h('label',{htmlFor:out.id||null},B('翻譯','Bản dịch')),out,tip],get:()=>{if(timer)run();const s=note.value.trim(),t=out.value.trim();return old?s:s&&t?s+TRM+t:s||t}}}
 
 /* ===== 員工回報 ===== */
 const MK={已完成:'✅',處理中:'⏳',無法完成:'❗'},head=(n,a)=>a.length===1?MK[a[0][1]]+' '+n+' '+a[0][1]+'：'+a[0][0]+(a[0][2]?'（'+noteAB(a[0][2])[0].slice(0,40)+'）':'')+'\n\n':n+' 回報 '+a.length+' 件　'+ST.slice(0,3).map(s=>[s,a.filter(x=>x[1]===s).length]).filter(x=>x[1]).map(x=>MK[x[0]]+x[0]+' '+x[1]).join('　')+'\n\n';
 const done=async m=>m.text+(m.o?HOME+'u='+await seal(m.o):''),sendLine=async(m,ok)=>{const t=await done(m);ok.hidden=false;SEND=true;location.href='https://line.me/R/share?text='+encodeURIComponent(t)};
 function report(raw){myKey();let d;$('ttl').textContent='工作回報';document.title='工作回報';
   try{const a=unpack(raw);if(a[0]==='+')return reportMany(a);d={task:a[0],name:a[1],due:a[2]*60000,detail:a[3],boss:a[4],mail:a[5],id:a[6],ln:a[7],vi:typeof a[8]==='string'&&a[8]||vit(a[0]),f:a[9]};if(!d.task||!d.name||!(d.due>0))throw 0}catch(e){app.replaceChildren(BAD());return}
-  const late=Date.now()>d.due,e=err(),note=h('textarea',{id:'note',maxLength:300,placeholder:'例如：尚有兩箱待檢驗\nVí dụ: còn 2 thùng chưa kiểm tra'}),qk=quick(note),ok=h('p',{class:'msg',role:'status',hidden:true},SENT()),cam=camBox(d.task,d.name,e,()=>sd.changed(),d.id),tb=trBox(note,h('textarea',{id:'notetr',maxLength:300,placeholder:'會自動翻譯，也可以自己填\nTự động dịch, hoặc tự nhập'}));
+  const late=Date.now()>d.due,e=err(),note=h('textarea',{id:'note',maxLength:300,placeholder:'例如：尚有兩箱待檢驗\nVí dụ: còn 2 thùng chưa kiểm tra'}),qk=quick(note),ok=h('p',{class:'msg',role:'status',hidden:true},SENT()),cam=camBox(d.task,d.name,e,()=>sd.changed(),d.id),tb=trBox(note,h('textarea',{id:'notetr',maxLength:300,placeholder:'常用句會自動翻，其他可以留空\nCâu thường dùng tự dịch, câu khác có thể để trống'}));
   const make=()=>{const s=box.querySelector('[name=st]:checked');e.textContent=!s?'請選擇回報結果。\nVui lòng chọn kết quả.':s.value==='無法完成'&&!note.value.trim()?'無法完成時請填寫原因。\nNếu không làm được, vui lòng ghi lý do.':'';if(e.textContent)return null;const n=tb.get(),at=Date.now(),l=['工作事項：'+d.task,'負責人：'+d.name,'完成期限：'+full(d.due),'回報結果：'+s.value,'補充說明：'+(n||'無'),'回報時間：'+full(at)],pn=cam.list.length;if(pn)l.push('照片：'+pn+' 張');
     return{text:head(d.name,[[d.task,s.value,n]])+'【工作回報】\n'+l.join('\n')+(d.id?'\n\n主管點此更新看板：\n':''),o:d.id&&['+',at,d.name,[[d.id,s.value,n,d.task,...(pn?[pn]:[])]]],subject:'工作回報｜'+d.name+'｜'+d.task+'｜'+s.value+(late?'｜逾時':''),body:l.join('\r\n')}};
   const c=h('button',{class:'alt',type:'button',onclick:()=>{const m=make();if(m)done(m).then(t=>copy(t,c)).then(()=>{SEND=true})}},B('複製回報內容','Sao chép nội dung báo cáo'));
@@ -628,7 +567,7 @@ function report(raw){myKey();let d;$('ttl').textContent='工作回報';document.
       d.mail&&h('button',{class:'alt',type:'button',id:'mail',onclick:()=>{const m=make();if(!m)return;const q='?subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent(m.body),to=encodeURIComponent(d.mail);SEND=true;location.href=/Android/i.test(navigator.userAgent)?'intent:'+to+q+'#Intent;scheme=mailto;package=com.microsoft.office.outlook;end':'mailto:'+to+q}},B('改用 Outlook 回報','Báo cáo bằng Outlook')))),addLine(d.ln)||'');app.replaceChildren(box)}
 
 function reportMany(a){const[,name,dm,boss,items,ln,ff]=a,due=dm*60000;if(!name||!(due>0)||!Array.isArray(items)||!items.length)throw 0;const late=Date.now()>due,e=err();
-  const rows=items.map(([id,task,detail,tv],i)=>{const note=ta({maxLength:200,placeholder:'補充說明 Ghi chú','aria-label':task+'的補充說明 Ghi chú'},true),qk=quick(note),cam=camBox(task,name,e,()=>sd.changed(),id),tb=trBox(note,ta({id:'notetr'+i,maxLength:200,placeholder:'會自動翻譯，也可以自己填 Tự động dịch'},true),task);note.classList.add('zh');tb.el[1].classList.add('zh');return{id,task,note,tb,cam,el:h('div',{class:'line'},h('b',{style:'overflow-wrap:anywhere'},B(task,typeof tv==='string'&&tv||vit(task))),detail&&h('p',{class:'mute',style:'white-space:pre-wrap;overflow-wrap:anywhere'},detail),h('div',{class:'tri',role:'radiogroup','aria-label':task,style:'margin:8px 0'},ST.slice(0,3).map(s=>h('label',{},h('input',{type:'radio',name:'st'+i,value:s,onchange:()=>qk.hidden=s!=='無法完成'}),h('span',{},h('span',{},B(s,SV[s])))))),qk,note,tb.el,cam.el)}});
+  const rows=items.map(([id,task,detail,tv],i)=>{const note=ta({maxLength:200,placeholder:'補充說明 Ghi chú','aria-label':task+'的補充說明 Ghi chú'},true),qk=quick(note),cam=camBox(task,name,e,()=>sd.changed(),id),tb=trBox(note,ta({id:'notetr'+i,maxLength:200,placeholder:'可以留空 Có thể để trống'},true),task);note.classList.add('zh');tb.el[1].classList.add('zh');return{id,task,note,tb,cam,el:h('div',{class:'line'},h('b',{style:'overflow-wrap:anywhere'},B(task,typeof tv==='string'&&tv||vit(task))),detail&&h('p',{class:'mute',style:'white-space:pre-wrap;overflow-wrap:anywhere'},detail),h('div',{class:'tri',role:'radiogroup','aria-label':task,style:'margin:8px 0'},ST.slice(0,3).map(s=>h('label',{},h('input',{type:'radio',name:'st'+i,value:s,onchange:()=>qk.hidden=s!=='無法完成'}),h('span',{},h('span',{},B(s,SV[s])))))),qk,note,tb.el,cam.el)}});
   const ok=h('p',{class:'msg',role:'status',hidden:true},SENT());
   const make=()=>{const v=rows.map(x=>({...x,st:(x.el.querySelector(':checked')||{}).value,n:x.tb.get()})).filter(x=>x.st),bad=v.find(x=>x.st==='無法完成'&&!x.note.value.trim());e.textContent=!v.length?'請至少選一件工作的回報結果。\nVui lòng chọn kết quả cho ít nhất một công việc.':bad?'「'+bad.task+'」無法完成，請填寫原因。\nKhông làm được: vui lòng ghi lý do.':rows.some(x=>x.cam.list.length&&!v.some(y=>y.id===x.id))?'有照片的工作也要選回報結果。\nCông việc có ảnh cũng phải chọn kết quả.':'';if(e.textContent)return null;const at=Date.now();
     return{text:head(name,v.map(x=>[x.task,x.st,x.n]))+'【工作回報】\n負責人：'+name+'\n回報時間：'+full(at)+'\n\n'+v.map((x,i)=>(i+1)+'. '+x.task+'：'+x.st+(x.cam.list.length?'（照片 '+x.cam.list.length+' 張）':'')+(x.n?'\n　'+x.n:'')).join('\n')+'\n\n主管點此更新看板：\n',o:['+',at,name,v.map(x=>[x.id,x.st,x.n,x.task,...(x.cam.list.length?[x.cam.list.length]:[])])]}};
