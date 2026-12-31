@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- 【派工系統】只能上傳到 GitHub 的 dispatch 專案，檔名要改成 index.html。玻璃版 2026/12/31 -->
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="same-origin"><meta name="theme-color" content="#ffffff"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>派工管理</title><meta name="description" content="點開查看工作並回報｜Xem công việc và báo cáo"><meta property="og:type" content="website"><meta property="og:site_name" content="台灣積層"><meta property="og:title" content="派工回報"><meta property="og:description" content="點開查看工作並回報｜Xem công việc và báo cáo"><meta property="og:image" content="https://120260502.github.io/dispatch/share.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
 :root{color-scheme:light;--navy:#1b3556;--ink:#13294a;--mute:#54657c;--line:#e4d8c2;--edge:#94866f;--bg:#f8f1e3;--teal:#0b7f76;--done:#0f9488;--done-bg:#d9f3ec;--done-ink:#075e57;--doing:#1f6fd6;--doing-bg:#dceeff;--doing-ink:#0f4f9f;--fail:#c93838;--fail-bg:#fde2e2;--fail-ink:#9c2222;--wait:#a7b3c2;--wait-bg:#ece5d8;--wait-ink:#55493a}
@@ -180,6 +181,26 @@ nav{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-wid
 nav button,nav button[aria-current=page]{min-height:58px;padding:3px 0;gap:1px;font-size:12.5px;font-weight:600;background:none;color:var(--mute);white-space:nowrap}nav svg,nav button[aria-current=page] svg{width:50px;height:34px;padding:5.5px 13px;border-radius:17px;color:var(--k);stroke-width:2.3;transition:background .2s}nav button[aria-current=page]{color:var(--ink)}nav button[aria-current=page] span{font-weight:800}nav button[aria-current=page] svg{background:var(--l)}
 nav [data-t=今日]{--k:#b85a10;--l:#ffe9d3}nav [data-t=新增]{--k:#0a8276;--l:#d8f4eb}nav [data-t=營運分析]{--k:#d8432f;--l:#ffe6e1}nav [data-t=紀錄]{--k:#2f62b5;--l:#e0edff}nav [data-t=設定]{--k:#6a56a8;--l:#ece7f8}
 .cart{bottom:var(--nav)}.sectip{bottom:calc(112px + env(safe-area-inset-bottom))}}
+/* ===== 玻璃質感：只加透光、亮邊、光澤、陰影；字型、字色、配色、排版都沿用上面 ===== */
+:root{--gl:linear-gradient(155deg,#fffffff2,#ffffff9e 62%,#ffffffd1);--gs:inset 0 1.5px 0 #fff,inset 0 0 0 1px #ffffffd9,inset 0 -12px 22px -10px #ffffffe6,0 0 0 1px #1f2a4a0f,0 2px 5px #1f2a4a12,0 14px 30px -6px #1f2a4a29;--gloss:linear-gradient(180deg,#ffffff38,#ffffff12 48%,#fff0 50%,#0000000f);--gb:inset 0 1.5px 0 #ffffff80,inset 0 0 0 1px #ffffff2e,0 8px 18px -5px #1f2a4a59}
+.card:not(.tbl),#signin,.btile,details.card[open]{background:var(--gl);box-shadow:var(--gs)}
+.items button,main>div>.add input{background:var(--gl);box-shadow:var(--gs)}.items button[aria-pressed=true]{background:var(--gl);box-shadow:inset 0 0 0 2.5px var(--teal),0 14px 30px -6px #0b7f7640}
+.hm,.bk .kpi,button:not([class]):not(nav button):not(.items button):not(.tri button):not(td button):not(.chips button):not(.quick button):not(header button):not(.bleg button):not(.file button){background-image:var(--gloss)}
+.hm,.bk .kpi{box-shadow:inset 0 1.5px 0 #ffffff8c,inset 0 0 0 1px #ffffff33,0 16px 30px -8px #1f2a4a61}
+.kpis:not(.bk) .kpi{background-image:linear-gradient(180deg,#ffffff9e,#ffffff1f 55%,#ffffff4d);box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px #ffffff99,0 6px 14px -4px #1f2a4a29}
+.alt,.btn.alt,.quick button{background:linear-gradient(180deg,#fff,#ffffffa6);box-shadow:inset 0 0 0 1.5px #d8cdb6,inset 0 3px 0 -1px #fff,0 5px 12px -3px #1f2a4a29}
+.opt,.cambox,.line,.msg,.file{box-shadow:inset 0 1.5px 0 #ffffffe6,inset 0 0 0 1px #ffffff99,0 4px 10px -3px #1f2a4a1f}
+.opt,.tri input+span,.line,.cambox{background-image:linear-gradient(180deg,#ffffff8f,#ffffff1a 60%,#ffffff4d)}
+.tri input+span{box-shadow:inset 0 1.5px 0 #fff,0 3px 8px -2px #1f2a4a24}
+input:not([type=checkbox]):not([type=radio]),select,textarea{box-shadow:inset 0 2px 4px #1f2a4a14,0 1px 0 #fff}
+.chips button{box-shadow:inset 0 1.5px 0 #fff,0 4px 10px -2px #1f2a4a24}.chips button[aria-pressed=true]{background-image:var(--gloss);box-shadow:var(--gb)}
+.pill{box-shadow:inset 0 1px 0 #ffffffb3,inset 0 0 0 1px #ffffff66}
+.cart{background-color:#1f2a4ae6;background-image:var(--gloss);box-shadow:inset 0 1.5px 0 #ffffff59,0 18px 38px -6px #1f2a4a80}
+dialog{box-shadow:inset 0 1.5px 0 #fff,0 30px 70px -10px #1f2a4a80}
+@media(max-width:720px){tbody tr{background:var(--gl);box-shadow:var(--gs)}nav::after{background:linear-gradient(180deg,#fffffff7,#ffffffe6);box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px #ffffffd9,0 0 0 1px #1f2a4a12,0 18px 38px -6px #1f2a4a57}}
+@media(min-width:721px){nav,.card.tbl{box-shadow:var(--gs)}nav button[aria-current=page]{background-image:var(--gloss);box-shadow:var(--gb)}}
+@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body>header{background:#ffffffeb;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}.cart{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}dialog::backdrop{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}@media(max-width:720px){nav::after{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}nav::before{content:none}}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--gl:#fff}nav::after,body>header{background:#fff}}
 .war{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--bg);padding:18px max(14px,calc(50% - 330px)) 30px}.war .kpis{grid-template-columns:1fr 1fr}.war .bbtn{width:auto}#bclk{white-space:nowrap}.war .bbtn>button{flex:none;padding:8px 18px}.war h1{font-size:26px}
 .war{--bg:#050d1e;--ink:#eaf4ff;--mute:#93a9c9;--line:#1b3560;--fail-ink:#ff7da0;--wait-bg:#12305a;color:var(--ink);color-scheme:dark;background:linear-gradient(#22d3ee0a 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#22d3ee0a 1px,transparent 1px) 0 0/32px 32px,radial-gradient(90% 50% at 50% 0,#0c2f5c,transparent) no-repeat,#050d1e}
 .war h1,.war h2{color:var(--ink)}.war h1{text-shadow:0 0 18px #22d3ee80}#bclk{color:inherit}.war #bclk{color:#8be9f7}
