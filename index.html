@@ -649,30 +649,24 @@ function formSet(){const f=formCfg(),on=f&&!f.off,e=err(),i=h('input',{id:'formu
   i.readOnly=true;i.name='form-link';i.value='';for(const t of['focus','pointerdown'])i.addEventListener(t,()=>{i.readOnly=false});
   if(on)return h('details',{class:'card narrow',id:'formset'},h('summary',{style:'min-height:32px;cursor:pointer;color:var(--navy)'},h('b',{},'自動收件'),'　✅ 已啟用'),h('p',{class:'mute'},'平常不用動這裡。只有要換一份表單，或停止使用表單時才需要。'),i,e,b,x);
   return h('div',{class:'card narrow',id:'formset'},h('h2',{},'自動收件（Microsoft Forms）'),h('p',{class:'mute'},on?'✅ 已啟用。之後新建的派工，同事按送出會開啟表單，提交後自動進看板。':f?'⚪ 已停止新增 Forms 派工，新單改用 LINE 回報。舊單的回報仍會收進來，不會漏掉。要恢復請再貼一次連結。':'啟用後，同事回報會自動進看板，不用再點 LINE 連結。要先設定好表單和 Power Automate。'),i,e,b,on&&x)}
-/* ---- 自動翻譯越南文：說明 → Power Automate（微軟翻譯）→ OneDrive 暫存檔 → 讀回後刪除。網址只存在加密資料裡，不放進派工連結 ---- */
-const TRQ={},trOn=()=>!!(formCfg()||{}).t,HAN=/[\u3400-\u9fff]/,nap=ms=>new Promise(k=>setTimeout(k,ms)),VNC=/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i,isVi=t=>!HAN.test(t)&&VNC.test(String(t).normalize('NFC')),ZH='zh-Hant',trK=(t,l)=>l===ZH?'中|'+t:t;
+/* ---- 自動翻譯：詞庫 → DeepL → Google，見 QTR ---- */
+const TRQ={},TRS={},HAN=/[\u3400-\u9fff]/,nap=ms=>new Promise(k=>setTimeout(k,ms)),VNC=/[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i,isVi=t=>!HAN.test(t)&&VNC.test(String(t).normalize('NFC')),ZH='zh-Hant',trK=(t,l)=>(l===ZH?'中2|':'越2|')+t;
 // 同事寫的越南文備註 → 中文。只翻沒有中文字的那幾段
 // 補充說明可以帶同事確認過的譯文：原文＋TRM＋譯文。已有中文的就不再自動翻
 const TRM='\n（譯）',MTR='\n（機器翻譯，以原文為準）',noteAB=n=>{n=String(n||'');const i=n.indexOf(MTR);return i<0?n.split(TRM):[n.slice(0,i)]},noteZh=n=>{const[a,b]=noteAB(n);return b&&!HAN.test(a)&&HAN.test(b)?b:a};
 const viOf=n=>{const[a,b]=noteAB(n);return b&&HAN.test(n)?'':a.split(/、|\n/).map(x=>x.trim()).filter(x=>x&&!HAN.test(x)&&(VNC.test(x.normalize('NFC'))||/[a-z]{2,}\s+[a-z]{2,}/i.test(x))).join('\n')},zhOf=n=>{const t=viOf(n);return t&&read('dispatchTr',{})[trK(t,ZH)]||''},withZh=n=>{const z=zhOf(n);return z?n+'\n（中文）'+z:n};
-const zhP=n=>{const t=viOf(n);if(!t)return null;const e=h('p',{class:'mute zhn',style:'margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere'}),set=z=>{e.textContent=z?'中文：'+z:'';e.hidden=!z};set(zhOf(n));if(e.hidden&&trOn()&&linked()){e.hidden=false;e.textContent='中文翻譯中…';trans(t,ZH).then(set)}return e};
-const ZT={};let ZB=false;async function zhNotes(){if(ZB||!MEM||!trOn()||!linked())return;ZB=true;const key=VK;let n=0;try{const l=[...new Set(jobs().filter(j=>Date.now()-(j.at||0)<31*DAY).flatMap(j=>[j.note,...(j.logs||[]).map(x=>x.note)]).filter(x=>viOf(x)&&!zhOf(x)&&!(Date.now()-(ZT[x]||0)<6e5)))].slice(0,5);for(const x of l){if(VK!==key)return;ZT[x]=Date.now();if(await trans(viOf(x),ZH))n++}}finally{ZB=false}if(n&&VK===key){load(true).catch(()=>{});xlSync().catch(()=>{})}}
+const zhP=n=>{const t=viOf(n);if(!t)return null;const e=h('p',{class:'mute zhn',style:'margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere'}),set=z=>{e.textContent=z?'中文：'+z:'';e.hidden=!z};set(zhOf(n));if(e.hidden){e.hidden=false;e.textContent='中文翻譯中…';trans(t,ZH).then(set)}return e};
+const ZT={};let ZB=false;async function zhNotes(){if(ZB||!MEM||!linked())return;ZB=true;const key=VK;let n=0;try{const l=[...new Set(jobs().filter(j=>Date.now()-(j.at||0)<31*DAY).flatMap(j=>[j.note,...(j.logs||[]).map(x=>x.note)]).filter(x=>viOf(x)&&!zhOf(x)&&!(Date.now()-(ZT[x]||0)<6e5)))].slice(0,5);for(const x of l){if(VK!==key)return;ZT[x]=Date.now();if(await trans(viOf(x),ZH))n++}}finally{ZB=false}if(n&&VK===key){load(true).catch(()=>{});xlSync().catch(()=>{})}}
 // 同事寫的中文說明 → 越南文。常用短句直接對照，其他走「派工翻譯」；翻過的會記住
-const viP=n=>{const[a,b]=noteAB(n);if(!a||b||!HAN.test(a))return null;const e=h('p',{class:'mute zhn vin',lang:'vi',style:'margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere'}),set=v=>{e.textContent=v?'越南文：'+v:'';e.hidden=!v},q=phr(a);if(q){set(q);return e}if(!trOn()||!linked())return null;e.textContent='越南文翻譯中…';trans(a,'vi').then(set);return e};
+const viP=n=>{const[a,b]=noteAB(n);if(!a||b||!HAN.test(a))return null;const e=h('p',{class:'mute zhn vin',lang:'vi',style:'margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere'}),set=v=>{e.textContent=v?'越南文：'+v:'';e.hidden=!v},q=phr(a);if(q){set(q);return e}e.textContent='越南文翻譯中…';trans(a,'vi').then(set);return e};
 function trans(t,l){const k=trK(t,l),m=read('dispatchTr',{});if(Object.hasOwn(m,k))return Promise.resolve(m[k]);return TRQ[k]||(TRQ[k]=trGet(t,l,k).catch(()=>'').finally(()=>{delete TRQ[k]}))}
-async function trGet(t,l,mk){const u=hookUrl((formCfg()||{}).t),key=VK;if(!u||!linked())return'';const id=[...crypto.getRandomValues(new Uint8Array(10))].map(x=>x.toString(16).padStart(2,'0')).join(''),n='翻譯-'+id+'.txt',c=new AbortController,w=setTimeout(()=>c.abort(),12000);
-  try{const q=await fetch(u,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:c.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'message',attachments:[],i:id,t,l:l||'vi'})});if(!q.ok)return''}finally{clearTimeout(w)}
-  const del=async()=>{if(VK!==key||!linked())return;await graph(pathOf(n),{method:'DELETE'}).catch(()=>{})};
-  for(let i=0;i<20;i++){await nap(i<10?1000:2000);if(VK!==key)return'';const g=await graph(pathOf(n)).catch(e=>{if(e instanceof NeedAuth)throw e;return null});if(!g||!g.ok)continue;const v=(await pull(await g.json(),n)).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/[^\S\n]+/g,' ').trim().slice(0,2500);if(VK!==key)return'';del();if(!v||v===t||l===ZH&&!HAN.test(v))return'';const m=read('dispatchTr',{});m[mk]=v;quiet(()=>{let z=0;const keep=Object.entries(m).slice(-300).reverse().filter(([a,b])=>(z+=a.length+b.length)<150000).reverse();write('dispatchTr',Object.fromEntries(keep))});return v}
-  setTimeout(del,60000);return''}
+async function trGet(t,l,mk){const key=VK,z=await trAll(t);if(VK!==key||!z||!z.v||z.v===t||l===ZH&&!HAN.test(z.v))return'';TRS[mk]=z;const v=z.v.slice(0,2500),m=read('dispatchTr',{});m[mk]=v;quiet(()=>{let n=0;const keep=Object.entries(m).slice(-300).reverse().filter(([a,b])=>(n+=a.length+b.length)<150000).reverse();write('dispatchTr',Object.fromEntries(keep))});return v}
 // 一個中文欄位配一個越南文欄位；自己打過的越南文不會被蓋掉
-function trBind(x,k,src,inp,to=()=>'vi'){if(!trOn())return null;const o=x['_'+k]||(x['_'+k]={a:'',s:'',n:0,m:'',p:null}),tip=h('p',{class:'mute vitip',role:'status',style:'margin:4px 0 0;font-size:14px;min-height:21px'},o.m);o.inp=inp;o.tip=tip;
+function trBind(x,k,src,inp,to=()=>'vi'){const o=x['_'+k]||(x['_'+k]={a:'',s:'',n:0,m:'',p:null}),tip=h('p',{class:'mute vitip',role:'status',style:'margin:4px 0 0;font-size:14px;min-height:21px'},o.m);o.inp=inp;o.tip=tip;
   const say=m=>{o.m=m;o.tip.textContent=m},set=v=>{x[k]=v;o.a=v;o.inp.value=v;if(o.inp.grow)o.inp.grow()},own=()=>!!x[k]&&x[k]!==o.a;
-  o.run=()=>{clearTimeout(o.t);const s=src().trim();if(own()||s===o.s)return;o.s=s;const n=++o.n;set('');o.p=null;if(!s||!(to()===ZH?isVi(s):HAN.test(s)))return say('');if(!linked())return say('連接 OneDrive 後才能自動翻譯，也可以自己填。');say('翻譯中…');o.p=trans(s,to()).then(v=>{if(o.n!==n)return;o.p=null;if(x[k])return say('');if(v){set(v);say('自動翻譯，可以直接修改')}else{o.s='';say('這次沒有翻譯成功，可以自己填或留空。')}})};
+  o.run=()=>{clearTimeout(o.t);const s=src().trim();if(own()||s===o.s)return;o.s=s;const n=++o.n;set('');o.p=null;if(!s||!(to()===ZH?isVi(s):HAN.test(s)))return say('');say('翻譯中…');o.p=trans(s,to()).then(v=>{if(o.n!==n)return;o.p=null;if(x[k])return say('');if(v){set(v);const q=TRS[trK(s,to())];say(q&&trWarn(q.w)||'自動翻譯'+(q?q.src?'（'+q.src+'）':'（固定用語）':'')+'，可以直接修改')}else{o.s='';say('這次沒有翻譯成功，可以自己填或留空。')}})};
   o.later=()=>{clearTimeout(o.t);if(own())return say('原文改過了，請確認翻譯還對不對');if(src().trim()!==o.s&&x[k])set('');o.t=setTimeout(o.run,1500)};inp.addEventListener('input',()=>{if(own())say('')});return tip}
-function trSet(){const f=formCfg();if(!f||f.off)return null;const e=err(),i=h('input',{id:'trurl',autocomplete:'off',placeholder:'貼上「派工翻譯」專用網址'}),save=async w=>{await sync();const g={...formCfg()};if(w)g.t=w;else delete g.t;write('dispatchForm',g);note(w?'啟用自動翻譯':'停用自動翻譯');await sync();await load();draw()},b=h('button',{type:'button',id:'trsave',onclick:()=>busy(b,'儲存中…',e,()=>{const v=hookIn(i.value,'派工翻譯');if(v===f.w)throw new Error('這是「一鍵送出」的網址，請貼「派工翻譯」的網址。');return save(v)})},f.t?'更換網址':'啟用自動翻譯'),x=h('button',{type:'button',class:'alt',id:'troff',onclick:()=>busy(x,'處理中…',e,()=>save(''))},'停用自動翻譯');
-  i.readOnly=true;i.name='tr-link';for(const t of['focus','pointerdown'])i.addEventListener(t,()=>{i.readOnly=false});
-  return h('details',{class:'card narrow',id:'trset',open:!f.t},h('summary',{style:'min-height:32px;cursor:pointer;color:var(--navy)'},h('b',{},'自動翻譯越南文'),f.t?'　✅ 已啟用':'　⚪ 未啟用'),h('p',{class:'mute'},'開單時打完中文說明，下面會自動填越南文，可以直接修改。說明文字會送到微軟翻譯，客戶名稱等機密不要寫。安全和規格數字，請越南同事看過再發。'),i,e,b,f.t&&x)}
+function trSet(){return h('details',{class:'card narrow',id:'trset'},h('summary',{style:'min-height:32px;cursor:pointer;color:var(--navy)'},h('b',{},'中越自動翻譯'),'　✅ 已啟用'),h('p',{class:'mute'},'順序：工廠詞庫 → DeepL → Google，和 TLI-QX 的中越翻譯相同。綁定過 TLI-QX 雲端的手機才會用 DeepL，其他手機用 Google。'),h('p',{class:'mute'},'編號、英文名稱、公司全名會先換成代號才送出去。中文的客戶簡稱擋不到，請不要寫在說明裡。安全和規格數字，請越南同事看過再發。'))}
 function hookSet(){const f=formCfg();if(!f||f.off)return null;const e=err(),i=h('input',{id:'hookurl',autocomplete:'off',placeholder:'貼上專用網址（https://default… 開頭）'}),save=async w=>{await sync();const g={...formCfg()};if(w)g.w=w;else delete g.w;write('dispatchForm',g);note(w?'啟用一鍵送出':'停用一鍵送出');await sync();Object.keys(LINKS).forEach(k=>delete LINKS[k]);await load();draw()},b=h('button',{type:'button',id:'hooksave',onclick:()=>busy(b,'儲存中…',e,()=>{const v=hookIn(i.value);if(v===f.t)throw new Error('這是「派工翻譯」的網址，請貼到下面「自動翻譯」。');return save(v)})},f.w?'更換網址':'啟用一鍵送出'),x=h('button',{type:'button',class:'alt',id:'hookoff',onclick:()=>busy(x,'處理中…',e,()=>save(''))},'停用，改回表單');
   i.readOnly=true;i.name='hook-link';for(const t of['focus','pointerdown'])i.addEventListener(t,()=>{i.readOnly=false});
   return h('details',{class:'card narrow',id:'hookset',open:!f.w},h('summary',{style:'min-height:32px;cursor:pointer;color:var(--navy)'},h('b',{},'一鍵送出'),f.w?'　✅ 已啟用':'　⚪ 未啟用'),h('p',{class:'mute'},f.w?'新的派工連結，同事按一次就送出，照片也一起送。送不出去時會自動改用原本的方式。':'啟用後，同事按一次「送出回報」就完成，照片也一起送，不用再到表單按「提交」。啟用後要重新傳派工連結。'),i,e,b,f.w&&x)}
@@ -864,7 +858,7 @@ S:'檢查|Kiểm tra;測試|Kiểm tra;檢驗|Kiểm tra;試機|Chạy thử;抽
 A:'都|đều;皆|đều',
 P:'正常|bình thường;不正常|không bình thường;異常|bất thường;合格|đạt;不合格|không đạt;ok|OK;ng|NG;完成|đã xong;已完成|đã hoàn thành;未完成|chưa xong;沒完成|chưa làm xong;良好|tốt;不良|bị lỗi;沒問題|không có vấn đề;有問題|có vấn đề;通過|đạt yêu cầu;不通過|không đạt yêu cầu;故障|bị hỏng;停機|đang dừng;不足|không đủ;足夠|đủ;正確|đúng;錯誤|sai;不符|không đúng yêu cầu;符合|đúng yêu cầu;符合規格|đúng quy cách;不符規格|không đúng quy cách;不均|không đều;偏高|hơi cao;偏低|hơi thấp;偏厚|hơi dày;偏薄|hơi mỏng;太高|quá cao;太低|quá thấp;太厚|quá dày;太薄|quá mỏng;失敗|thất bại;成功|thành công;穩定|ổn định;不穩定|không ổn định',
 H:'有|có;沒有|không có;無|không có;發現|phát hiện;沒發現|không phát hiện;未發現|chưa phát hiện',
-D:'問題|vấn đề;異常|bất thường;刮傷|vết xước;氣泡|bọt khí;破洞|lỗ thủng;髒污|vết bẩn;異物|dị vật;皺摺|nếp nhăn;剝離|hiện tượng bong tách;色差|hiện tượng lệch màu;異味|mùi lạ;破損|hư hỏng;漏氣|hiện tượng rò khí;毛邊|ba via;不良品|hàng lỗi;異音|tiếng ồn lạ;怪聲|tiếng kêu lạ;缺料|hiện tượng thiếu vật liệu',
+D:'問題|vấn đề;異常|bất thường;刮傷|vết xước;氣泡|bọt khí;破洞|lỗ thủng;髒污|vết bẩn;異物|dị vật;皺摺|nếp nhăn;剝離|hiện tượng bong tách;色差|hiện tượng lệch màu;異味|mùi lạ;破損|hư hỏng;漏氣|hiện tượng rò khí;毛邊|bavia;毛邊|ba via;不良品|hàng lỗi;異音|tiếng ồn lạ;怪聲|tiếng kêu lạ;缺料|hiện tượng thiếu vật liệu',
 X:'已|đã;已經|đã;未|chưa;尚未|chưa;還沒|chưa;需要|cần;正在|đang;等待|chờ;待|chờ',
 V:'檢查|kiểm tra;檢驗|kiểm tra;測試|kiểm tra;抽驗|kiểm tra lấy mẫu;確認|xác nhận;包裝|đóng gói;重工|làm lại;維修|sửa chữa;修理|sửa;更換|thay thế;調整|điều chỉnh;清潔|vệ sinh;拍照|chụp ảnh;留樣|lưu mẫu;出貨|xuất hàng;入庫|nhập kho;隔離|để riêng;回報|báo cáo;處理|xử lý;通知|thông báo;通知主管|báo quản lý;補料|bổ sung vật liệu;完成|hoàn thành;貼標|dán nhãn;改善|cải thiện;試機|chạy thử;盤點|kiểm kê;量測|đo;補拍|chụp lại;更新|cập nhật;重整|xử lý lại;報廢|báo phế;印刷|in;貼合|ghép màng;分條|chia cuộn;製袋|làm túi;做|làm',
 R:'完成|hoàn tất;完成|xong;完成|hoàn thành;完畢|hoàn tất;好|xong;無誤|không có sai sót;沒問題|không có vấn đề'};
@@ -873,6 +867,9 @@ let PZ=null,PV=null;function phr(t){if(!PZ){PZ=new Map;PV=new Map;for(const[z,v]
   const zh=HAN.test(t),m=zh?PZ:PV;let o='',ok=false;for(const[i,p]of t.split(/([、，,；;。\n]+)/).entries()){if(i%2){o+=/\n/.test(p)?'\n':zh?(p[0]==='。'?'. ':', '):'，';continue}if(!flat(p))continue;const v=m.get(flat(p))||GR[zh?0:1](p);if(!v)return'';ok=true;o+=v}return ok?o.replace(/[，,.\s]+$/,''):''}
 // 品管常用語（軟包裝）：越南文請由越南同事確認，要改用語只改這一段。前面已有的說法優先
 const PQ2=`已收到|Đã nhận
+套印偏移|Chồng màu bị lệch
+都正常|Đều bình thường
+不要出貨|Đừng xuất hàng
 開始作業|Bắt đầu làm
 機台故障|Máy bị hỏng
 機台已修好|Máy đã sửa xong
@@ -928,62 +925,383 @@ async function mixTr(t,ask){const zh=HAN.test(t),a=segs(t),k=[];let hit=0;
   for(let i=0;i<a.length;i+=2){const s=a[i].trim(),v=s&&(HAN.test(s)===zh)?one(s,zh):'',sep=a[i+1]||'',l=k[k.length-1];if(!s&&!sep.trim()&&!/\n/.test(sep))continue;if(v)hit++;if(s&&!v&&l&&l.s&&!l.v&&!/\n/.test(l.sep)){l.s+=l.sep+(/\s$/.test(l.sep)||zh?'':' ')+s;l.sep=sep}else k.push({s,v,sep})}
   let ml=false,neg=false;for(const x of k)if(x.s&&!x.v){x.v=await ask(x.s);if(!x.v)return null;ml=true;if((zh?NOZ:NOV).test(x.s)&&!(zh?NOV:NOZ).test(x.v))neg=true}
   const v=k.map((x,i)=>x.v+(/\n/.test(x.sep)?'\n':i===k.length-1?'':zh?(/[。.!?]/.test(x.sep)?'. ':', '):(/[。.!?]/.test(x.sep)?'。':'，'))).join('').trim();return{v,ml,neg,hit}}
-// 回傳文字＝翻好；false＝要先下載語言包；null＝這支手機不支援
-const TDEV={};async function devTr(t,get){if(!('Translator'in self))return null;const zh=HAN.test(t),o=zh?{sourceLanguage:'zh-Hant',targetLanguage:'vi'}:{sourceLanguage:'vi',targetLanguage:'zh-Hant'},k=o.targetLanguage;if(!TDEV[k]){const a=await Translator.availability(o);if(a==='unavailable')return null;if(a!=='available'&&!get)return false;TDEV[k]=Translator.create(o);TDEV[k].catch(()=>{delete TDEV[k]})}return(await(await TDEV[k]).translate(t)).trim()||null}
-const fullTranslate=(()=>{
-// 模型：Mozilla Firefox Translations（MPL-2.0）的公開副本，固定版本並核對 SHA-256
-const CDN='https://huggingface.co/rjwittams/firefox-translations-models/resolve/e7a627fed160d6cfd29b387fda1a6372802b2a6f/models/',ENG='https://cdn.jsdelivr.net/npm/@browsermt/bergamot-translator@0.4.9/worker/',CC='https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js';
-// [檔名, 壓縮後大小, SHA-256]；順序：模型、詞表、字彙（可能分成來源和目標兩份）
-const D=(d,a)=>a.map(([f,n,h])=>[d+'/exported/'+f+'.gz',n,h]),M={
- 'zh-en':D('zh-en/cjk_icu_base_LQeOIbF7Sbq3XA8lsRPotw',[['model.zhen.intgemm.alphas.bin',44369188,'820f50dc36b1e25c97208fff0470bae7fda62bd6f371c4c4bf94947a9de58497'],['lex.50.50.zhen.s2t.bin',4824122,'b1bef5f75f5068877afdb2db0eeb670129165976bfa2af4889928f59c264b7b9'],['vocab.zhen.spm',738862,'fd0cc08ddcbe480e3be06e6a86cb8aaf75f946263a5d9fc7d2773a197990cfb2']]),
- 'en-vi':D('en-vi/test_prompsit_Ep8JhBQ3QRizDT91JVy8KQ',[['model.envi.intgemm.alphas.bin',24244705,'0c0c339e218ca55ee577e4f0f800ba5bd0ad57f76ac940978e95663cf36bbe4a'],['lex.50.50.envi.s2t.bin',2246027,'12e8809c89d33dd1052c1619733d84fb7be9f49e5e72102e71fcf9f13c47737a'],['vocab.envi.spm',400183,'497f3de63d59fd9f89bafc5e215e5cc8a308981f49a94de813c8fd0490885e25']]),
- 'vi-en':D('vi-en/spring-2024_Nc0SHbrgQaiFt4_FmKBXOA',[['model.vien.intgemm.alphas.bin',12914609,'30239a051e58cbc0f8e256b46b9234a2a59b714bb09c091897f92786942e9861'],['lex.50.50.vien.s2t.bin',1887658,'46a1a63af1fc0828e34ee23a2b2bc3daecf8ea30681a1b21dcb2461c61d1076f'],['vocab.vien.spm',375643,'cb532c07aeeb22e22f1319b0cff91659e7e8a8bbfd67b18f1eb513d277368474']]),
- 'en-zh':D('en-zh/llmaat_finetune10M_qe8_f2_ByQcSxGXQRqGi-UTxYE43g',[['model.enzh.intgemm.alphas.bin',33375922,'7f255403b3bb2502f08ac4d5ca397a8a5a13f899d2f2e987a4934e089d241d16'],['lex.50.50.enzh.s2t.bin',2536039,'806f75821c0b838f4a8f4afe5bab3db8289cb7e5187753ba04c3bceadd75687a'],['srcvocab.enzh.spm',407784,'7846e3c236388390f4e5d321f8413d67f34c1bab5f066165eeb673bfd07607cc'],['trgvocab.enzh.spm',425748,'4d641ce165b1f8478ee2ffb5149d2d46fab3779dc8fa1e9b97f9af1d2206c091']])};
-const PATH={zv:['zh-en','en-vi'],vz:['vi-en','en-zh']},NAME={zv:'中 → 越',vz:'越 → 中'},t0=performance.now();
-const log=()=>{},say=x=>listener(x);let listener=()=>{};
-let W=null,seq=0,ready='',busy=false,last='';const wait=new Map();
-const call=(name,...args)=>new Promise((ok,no)=>{
- const id=++seq,w=W;
- const timer=setTimeout(()=>{wait.delete(id);w?.terminate();if(W===w){W=null;ready=''}no(Error('引擎逾時，請重試 / Hết thời gian chờ'))},90000);
- const done=f=>v=>{clearTimeout(timer);wait.delete(id);f(v)};
- wait.set(id,{ok:done(ok),no:done(no)});
- try{w.postMessage({id,name,args})}catch(e){done(no)(e)}
-});
-async function engine(){if(W)return;say('載入翻譯引擎…');const r=await fetch(ENG+'translator-worker.js',{integrity:'sha256-kCV6+e4HWJg1Ab3Od8p+wWjNc2DUaJKYwgqBsCUda2I='});if(!r.ok)throw new Error('引擎下載失敗 '+r.status);
-  const src='const __i=self.importScripts.bind(self);self.importScripts=(...a)=>__i(...a.map(x=>new URL(x,'+JSON.stringify(ENG)+').href));\n'+(await r.text()).replace(/\b(self|globalThis)\.location\b/g,JSON.stringify(ENG));
-  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));let w;try{w=new Worker(url)}finally{URL.revokeObjectURL(url)}w.onmessage=({data:{id,result,error}})=>{const p=wait.get(id);wait.delete(id);if(!p)return;error?p.no(new Error(error.name+'：'+error.message)):p.ok(result)};
-  w.onerror=e=>{if(W!==w)return;w.terminate();const x=new Error('引擎錯誤：'+(e.message||'無法啟動'));for(const p of wait.values())p.no(x);wait.clear();W=null;ready=""};W=w;try{await call('initialize',{cacheSize:0})}catch(e){w.terminate();W=null;throw e}log('引擎就緒')}
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),unzip=b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-async function file([n,size,sum],tick){const u=CDN+n;let c=null;try{c=await caches.open('dispatch-tr-v1');const h=await c.match(u);if(h){const b=await h.arrayBuffer();if(b.byteLength===size&&hex(await crypto.subtle.digest('SHA-256',b))===sum){tick(size);return unzip(b)}await c.delete(u)}}catch(e){}
-  const r=await fetch(u,{referrerPolicy:'no-referrer',...(typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(300000)}:{})});if(!r.ok)throw new Error('翻譯檔下載失敗 '+r.status);const rd=r.body.getReader(),b=new Uint8Array(size);let p=0;for(;;){const{done,value}=await rd.read();if(done)break;if(p+value.length>size){await rd.cancel();throw new Error('模型超出預期大小，請確認網路未改寫檔案。')}b.set(value,p);p+=value.length;tick(value.length)}if(p!==size)throw new Error('翻譯檔不完整 '+p+'/'+size);
-  if(hex(await crypto.subtle.digest('SHA-256',b))!==sum)throw new Error('翻譯檔內容核對不符');if(c)try{await c.put(u,new Response(b))}catch(e){log('沒有空間保存，下次要重新下載')}return unzip(b)}
-// 模型只懂簡體：送進去前繁轉簡，出來後簡轉繁（台灣用詞）
-let T2S=null,S2T=null;const cc=()=>T2S&&S2T?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src=CC;e.crossOrigin='anonymous';e.integrity='sha256-oub59f+nO+trUsaWNRn8U6gTt7MLHySjY0p5J+j1gVY=';e.onload=()=>{try{T2S=OpenCC.Converter({from:'twp',to:'cn'});S2T=OpenCC.Converter({from:'cn',to:'twp'});log('繁簡轉換就緒');ok()}catch(x){no(x)}};e.onerror=()=>no(new Error('繁簡轉換下載失敗'));document.head.append(e)});
-async function load(d){if(ready===d&&W)return;if(!globalThis.crypto?.subtle||typeof DecompressionStream==='undefined')throw Error('請使用支援解壓縮的新版瀏覽器並以 HTTPS 開啟');const all=PATH[d].flatMap(k=>M[k]),tot=all.reduce((a,x)=>a+x[1],0);let got=0,show=0;await engine();await cc();
-  if(ready){for(const k of PATH[ready]){const[from,to]=k.split('-');await call('freeTranslationModel',{from,to})}ready=''}
-  say('載入模型 / Đang tải · '+NAME[d]);for(const k of PATH[d]){const b=[];for(const f of M[k])b.push(await file(f,n=>{got+=n;const q=Math.floor(got/tot*100);if(q!==show){show=q;say(NAME[d]+' · '+q+'%')}}));const[from,to]=k.split('-');log('載入 '+k);await call('loadTranslationModel',{from,to},{model:b[0],shortlist:b[1],vocabs:b.slice(2),qualityModel:null})}
-  ready=d;say('「'+NAME[d]+'」可以用了')}
-let queue=Promise.resolve();
-return (s,status,valid)=>{
- const job=queue.then(async()=>{
- if(!valid())return '';
- const d=HAN.test(s)?'zv':'vz';let loaded=false;
- listener=status;
- try{
- await load(d);loaded=true;
- if(!valid())return '';
- status('整句翻譯中 / Đang dịch…');
- const models=PATH[d].map(k=>{const [from,to]=k.split('-');return {from,to}});
- const r=await call('translate',{models,texts:[{text:d==='zv'?T2S(s):s,html:false}]});
- const v=r[0].target.text.trim();
- if(!v)throw Error('無譯文 / Không có bản dịch');
- return d==='vz'?S2T(v):v;
- }catch(e){if(!loaded||!W){W?.terminate();W=null;ready=''}throw e}
- finally{listener=()=>{}}
- });
- queue=job.catch(()=>{});return job
-}
+/* ===== 中越翻譯：和 TLI-QX 中越翻譯同一份詞庫、句型和順序（詞庫 → DeepL → Google → MyMemory）。改詞請兩邊一起改 ===== */
+const QTR=(()=>{
+const CATS={
+'品質':`請重新檢查一次|Vui lòng kiểm tra lại một lần nữa
+請量厚度|Vui lòng đo độ dày
+請量尺寸|Vui lòng đo kích thước
+請看外觀有沒有問題|Vui lòng xem ngoại quan có vấn đề gì không
+這批合格|Lô này đạt
+這批不合格|Lô này không đạt
+請把不良品分開放|Vui lòng để riêng hàng lỗi
+這個需要重工|Cái này cần làm lại
+請留樣品給我|Vui lòng để lại mẫu cho tôi
+請量測靜電|Vui lòng đo tĩnh điện
+請拍照給我|Vui lòng chụp ảnh gửi cho tôi
+不良品有多少？|Có bao nhiêu hàng lỗi?
+從什麼時候開始的？|Tình trạng này bắt đầu từ khi nào?`,
+'製程缺陷':'',
+'養生':`入養生|Đưa vào phòng ủ
+養生中|Đang ủ
+養生完成|Ủ xong
+養生時間|Thời gian ủ
+養生溫度|Nhiệt độ ủ
+養生室|Phòng ủ
+這批要入養生|Lô này cần đưa vào phòng ủ
+請入養生|Vui lòng đưa vào phòng ủ
+先不要入養生|Tạm thời đừng đưa vào phòng ủ
+養生好了嗎？|Ủ xong chưa?
+養生多久了？|Ủ được bao lâu rồi?
+養生時間不夠|Thời gian ủ không đủ
+養生後請再確認外觀和層間強度|Sau khi ủ xong, vui lòng kiểm tra lại ngoại quan và độ bền giữa các lớp`,
+'機台':`請先停機|Vui lòng dừng máy trước
+可以開機了|Có thể chạy máy rồi
+機台有什麼問題？|Máy bị vấn đề gì?
+請把速度調慢|Vui lòng giảm tốc độ
+請檢查溫度|Vui lòng kiểm tra nhiệt độ
+請通知維修人員|Vui lòng báo nhân viên sửa máy
+這卷先不要動|Tạm thời đừng động vào cuộn này`,
+'出貨':`這批先不要出貨|Tạm thời đừng xuất lô hàng này
+請放到待判區|Vui lòng để vào khu chờ xử lý
+請貼標籤|Vui lòng dán nhãn
+標籤貼錯了|Dán sai nhãn rồi
+請確認數量|Vui lòng xác nhận số lượng
+可以包裝了|Có thể đóng gói rồi
+今天要完成|Hôm nay phải làm xong`,
+'出勤':`今天要加班|Hôm nay phải tăng ca
+今天要加班嗎？|Hôm nay có phải tăng ca không?
+明天要上班|Ngày mai phải đi làm
+明天休息|Ngày mai được nghỉ
+幾點上班？|Mấy giờ vào làm?
+可以下班了|Có thể tan làm rồi
+請準時上班|Vui lòng đi làm đúng giờ
+上班要先打卡|Vào làm phải chấm công trước
+要請假請先說|Muốn xin nghỉ thì vui lòng báo trước
+請來開會|Vui lòng đến họp
+下班前把機台清乾淨|Trước khi tan làm hãy vệ sinh máy sạch sẽ
+請跟下一班交接|Vui lòng bàn giao cho ca sau`,
+'安全':`小心，很危險|Cẩn thận, rất nguy hiểm
+手不要伸進機台|Đừng đưa tay vào máy
+很燙，不要碰|Rất nóng, đừng chạm vào
+請戴手套|Vui lòng đeo găng tay
+請戴口罩|Vui lòng đeo khẩu trang
+地上很滑|Sàn rất trơn
+你有受傷嗎？|Bạn có bị thương không?`,
+'溝通':`你聽得懂嗎？|Bạn có hiểu không?
+請說慢一點|Vui lòng nói chậm lại
+請再說一次|Vui lòng nói lại một lần nữa
+請等一下|Vui lòng đợi một chút
+請跟我來|Vui lòng đi theo tôi
+請問主管|Vui lòng hỏi quản lý
+謝謝你|Cảm ơn bạn`,
+'他說 / Tôi nói':`我聽不懂|Tôi không hiểu
+我做完了|Tôi làm xong rồi
+這樣做對嗎？|Làm thế này đúng không?
+機台壞了|Máy bị hỏng rồi
+材料用完了|Hết vật liệu rồi
+我需要幫忙|Tôi cần giúp đỡ
+我受傷了|Tôi bị thương rồi
+我身體不舒服|Tôi thấy không khỏe
+我要去廁所|Tôi muốn đi vệ sinh
+我想請假|Tôi muốn xin nghỉ
+我今天會晚到|Hôm nay tôi sẽ đến muộn
+我明天不能來|Ngày mai tôi không đi làm được`};
+// 各製程的缺陷，清單裡會依製程分段
+const PROC={
+'印刷 / In ấn':`印刷不良|Lỗi in
+有色差|Bị lệch màu
+套印不準|Chồng màu bị lệch
+掉墨|Bị bong mực
+墨水暈開|Mực bị nhòe
+缺墨|Bị thiếu mực
+印刷模糊|In bị mờ
+油墨髒污|Bị dính bẩn mực
+有墨線|Có vệt mực`,
+'積層 / Ghép màng':`脫層|Bị tách lớp
+有氣泡|Có bọt khí
+起皺|Bị nhăn
+積層跑邊|Ghép màng bị lệch biên
+接著力不足|Độ bám dính kém`,
+'塗膠 / Phủ keo':`塗膠不均|Keo không đều
+缺膠|Bị thiếu keo
+溢膠|Keo bị tràn
+有殘膠|Có keo dư
+膠還沒乾|Keo chưa khô hẳn
+有膠線|Có vệt keo`,
+'裁切 / Cắt':`裁切偏移|Cắt bị lệch
+裁邊不齊|Mép cắt không thẳng
+裁邊有毛邊|Mép cắt có bavia
+請檢查裁邊有沒有毛邊|Vui lòng kiểm tra xem mép cắt có bavia không
+邊緣破損|Mép bị rách
+寬度不對|Chiều rộng không đúng
+捲料有皺摺|Cuộn có nếp nhăn
+紙管壓損|Ống giấy bị móp`,
+'製袋 / Làm túi':`袋子有毛邊|Túi có bavia
+袋口有毛邊|Miệng túi có bavia
+袋邊有毛邊|Mép túi có bavia
+請檢查袋子有沒有毛邊|Vui lòng kiểm tra xem túi có bavia không
+封口偏移|Đường hàn bị lệch
+封口不牢|Đường hàn không chắc
+封口破洞|Đường hàn bị thủng
+封口漏氣|Đường hàn bị rò khí
+有針孔|Có lỗ kim
+破袋|Túi bị rách
+袋子變形|Túi bị biến dạng
+尺寸不合格|Kích thước không đạt`,
+'共通 / Chung':`袋子有麻點|Túi có đốm nhỏ
+表面有刮傷|Bề mặt có vết xước
+表面有髒污|Bề mặt có vết bẩn
+顏色不對|Màu không đúng
+不良率太高|Tỷ lệ lỗi quá cao
+這批特採|Lô này được chấp nhận có điều kiện`};
+CATS['製程缺陷']=Object.values(PROC).join('\n');
+// 常用句的拼音，給越籍同事照著唸（中文改了這裡要一起改，對不上就不顯示）
+const MORE=`正常|Bình thường
+一切正常|Mọi thứ bình thường
+沒有問題|Không có vấn đề gì
+沒問題|Không có vấn đề gì
+未發現異常|Không phát hiện bất thường
+沒發現異常|Không phát hiện bất thường
+沒有發現異常|Không phát hiện bất thường
+有沒有異常|Có bất thường không?
+有無異常|Có bất thường không?
+有沒有問題|Có vấn đề gì không?
+無異常|Không có bất thường
+沒有異常|Không có bất thường
+有異常|Có bất thường
+完成|Hoàn thành
+已完成|Đã xong
+還沒完成|Chưa xong
+尚未完成|Chưa xong
+處理中|Đang làm
+無法完成|Không làm được
+合格|Đạt
+不合格|Không đạt
+全部合格|Tất cả đều đạt
+檢驗合格|Kiểm tra đạt
+檢驗不合格|Kiểm tra không đạt
+外觀正常|Ngoại quan bình thường
+外觀不良|Ngoại quan không đạt
+尺寸正常|Kích thước bình thường
+尺寸不符|Kích thước không đúng
+厚度正常|Độ dày bình thường
+厚度不足|Độ dày không đủ
+厚度不均|Độ dày không đều
+封口正常|Đường hàn bình thường
+封口不良|Đường hàn không đạt
+有氣泡|Có bọt khí
+有刮傷|Có vết xước
+有破洞|Có lỗ thủng
+有髒污|Có vết bẩn
+有異物|Có dị vật
+有皺摺|Có nếp nhăn
+有剝離|Có hiện tượng bong tách
+無剝離|Không bong tách
+沒有剝離|Không bong tách
+印刷不良|Lỗi in
+色差|Lệch màu
+有異味|Có mùi lạ
+標籤錯誤|Nhãn sai
+數量正確|Số lượng đúng
+數量不足|Thiếu số lượng
+待料|Chờ vật liệu
+等待材料|Chờ vật liệu
+等待檢驗|Chờ kiểm tra
+等主管確認|Chờ quản lý xác nhận
+需要主管確認|Cần quản lý xác nhận
+已通知主管|Đã báo quản lý
+需要協助|Cần hỗ trợ
+已拍照|Đã chụp ảnh
+已留樣|Đã lưu mẫu
+已包裝|Đã đóng gói
+已重工|Đã làm lại
+需要重工|Cần làm lại
+已隔離|Đã để riêng
+停機中|Máy đang dừng
+機台停機|Máy đang dừng
+機台維修中|Máy đang sửa
+今天做不完|Hôm nay làm không xong
+明天繼續|Ngày mai làm tiếp`;
+// 專業詞：翻譯前先換成固定說法（和檢驗系統同一套說法）
+const TERM=`入養生|đưa vào phòng ủ
+養生完成|ủ xong
+養生時間|thời gian ủ
+養生溫度|nhiệt độ ủ
+養生室|phòng ủ
+養生中|đang ủ
+養生後|sau khi ủ xong
+養生|ủ
+熟成室|phòng ủ
+剝離強度|độ bền bóc tách
+靜電|tĩnh điện
+檢討|rà soát
+凹點|vết lõm nhỏ
+顆粒|hạt nhỏ nổi lên
+橘皮|vết sần vỏ cam
+麻點|đốm nhỏ
+黑點|chấm đen
+白點|chấm trắng
+套印不準|chồng màu bị lệch
+套印|chồng màu
+掉墨|bong mực
+缺墨|thiếu mực
+墨線|vệt mực
+墨道|vệt mực
+膠線|vệt keo
+缺膠|thiếu keo
+溢膠|tràn keo
+殘膠|keo dư
+塗膠|phủ keo
+積層|ghép màng
+接著力|độ bám dính
+起皺|nhăn
+裁邊|mép cắt
+袋口|miệng túi
+袋邊|mép túi
+外觀檢查|kiểm tra ngoại quan
+尺寸檢查|kiểm tra kích thước
+進料檢驗|kiểm tra đầu vào
+製程檢驗|kiểm tra quá trình
+成品檢驗|kiểm tra thành phẩm
+印刷不良|lỗi in
+不良率|tỷ lệ lỗi
+特採|chấp nhận có điều kiện
+毛邊|bavia
+刮傷|vết xước
+髒污|vết bẩn
+針孔|lỗ kim
+壓傷|vết móp
+袋子|túi
+背封強度|độ bền hàn nhiệt lưng
+下封強度|độ bền hàn nhiệt đáy
+熱封強度|độ bền hàn nhiệt
+層間強度|độ bền giữa các lớp
+殘留溶劑|dung môi tồn dư
+背封|đường hàn lưng
+下封|đường hàn đáy
+套色|độ chồng màu
+色差|lệch màu
+脫層|tách lớp
+分層|tách lớp
+貼合|ghép màng
+分條|chia cuộn
+製袋|làm túi
+夾鏈|khóa kéo
+紙管|ống giấy
+接頭|mối nối
+待判區|khu chờ xử lý
+不良品|hàng lỗi
+重工|làm lại
+重整|xử lý lại
+報廢|báo phế
+抽驗|kiểm tra lấy mẫu
+留樣|lưu mẫu
+漏液|rò rỉ`.split('\n').map(x=>x.split('|')).sort((a,b)=>b[0].length-a[0].length);
+const pairs=t=>t.trim().split('\n').map(x=>x.split('|'));
+const KEY='tv_phrases';let mine=[];try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(x))mine=x.filter(p=>Array.isArray(p)&&typeof p[0]==='string'&&typeof p[1]==='string').slice(0,200)}catch(e){}
+const saveMine=()=>{try{localStorage.setItem(KEY,JSON.stringify(mine));return true}catch(e){return false}};
+const norm=s=>String(s).normalize('NFC').toLowerCase().replace(/[\s。．.,，、!！?？;；:：]+/g,'');
+function fixed(t,l){const i=l==='zh'?0:1,k=norm(t);for(const p of[...mine,...Object.values(CATS).flatMap(pairs),...pairs(MORE)])if(norm(p[i])===k)return p[1-i];return''}
+// 越翻中：這些詞機器常翻錯，先換成中文
+const VTERM=[['đưa vào phòng ủ','入養生'],['thời gian ủ','養生時間'],['nhiệt độ ủ','養生溫度'],['phòng ủ','養生室'],['ủ xong','養生完成'],['đang ủ','養生中'],['độ bền giữa các lớp','層間強度'],['độ bền bóc tách','剝離強度'],['độ bền','強度'],['ngoại quan','外觀'],['không quá(?=\\s*\\d)','不超過'],['tĩnh điện','靜電'],['rà soát','檢討'],['tăng ca','加班'],['chấp nhận có điều kiện','特採'],['đường hàn lưng','背封'],['đường hàn đáy','下封'],['khu chờ xử lý','待判區'],['ba via','毛邊'],['bavia','毛邊'],['mép cắt','裁邊'],['đốm nhỏ','麻點'],['vết lõm nhỏ','凹點'],['hạt nhỏ nổi lên','顆粒'],['vết sần vỏ cam','橘皮'],['chấm đen','黑點'],['chấm trắng','白點'],['mép túi','袋邊'],['miệng túi','袋口'],['ghép màng','積層'],['cán màng','積層'],['bong lớp','脫層'],['bong mực','掉墨'],['thiếu mực','缺墨'],['vệt mực','墨線'],['thiếu keo','缺膠'],['tràn keo','溢膠'],['keo dư','殘膠'],['vệt keo','膠線'],['độ bám dính','接著力'],['có gờ','có 毛邊'],['bị gờ','bị 毛邊'],['tách lớp','脫層'],['lệch màu','色差'],['lỗi in','印刷不良'],['lỗ kim','針孔'],['trầy xước','刮傷'],['hàng lỗi','不良品']].sort((a,b)=>b[0].length-a[0].length).map(([v,z])=>[new RegExp('(?<![\\p{L}])'+v+'(?![\\p{L}])','giu'),z]);
+function terms(t,l){if(l==='zh')return TERM.reduce((s,[z,v])=>s.split(z).join(` ${v} `),t.replace(RB2,(_,n,u,w)=>w==='以上'?` từ ${val(n,u)} trở lên `:` không quá ${val(n,u)} `)).replace(/ {2,}/g,' ').trim();return VTERM.reduce((s,[r,z])=>s.replace(r,z),t.normalize('NFC'))}
+// 「（今天）檢驗袋子有毛邊」這種回報句：詞都認得才用固定句型，不會把「發現有」翻成「去找有沒有」
+const KV=s=>new Map(s.split(';').map(x=>x.split('|'))),D0=KV('毛邊|bavia;麻點|đốm nhỏ;凹點|vết lõm nhỏ;顆粒|hạt nhỏ nổi lên;橘皮|vết sần vỏ cam;黑點|chấm đen;白點|chấm trắng;掉墨|hiện tượng bong mực;暈墨|hiện tượng nhòe mực;缺墨|hiện tượng thiếu mực;墨線|vệt mực;墨道|vệt mực;膠線|vệt keo;缺膠|hiện tượng thiếu keo;溢膠|hiện tượng tràn keo;殘膠|keo dư;起皺|nếp nhăn;套印不準|hiện tượng lệch chồng màu;刮傷|vết xước;擦傷|vết xước;髒污|vết bẩn;污漬|vết bẩn;破洞|lỗ thủng;破裂|vết rách;裂縫|vết nứt;氣泡|bọt khí;異物|dị vật;皺摺|nếp nhăn;針孔|lỗ kim;壓傷|vết móp;凹損|vết móp;變形|hiện tượng biến dạng;色差|hiện tượng lệch màu;異味|mùi lạ;脫層|hiện tượng tách lớp;分層|hiện tượng tách lớp;漏氣|hiện tượng rò khí;漏液|hiện tượng rò rỉ;印刷不良|lỗi in;不良品|hàng lỗi;問題|vấn đề;異常|bất thường'),
+  T0=KV('今天|Hôm nay;昨天|Hôm qua;剛才|Lúc nãy;剛剛|Lúc nãy;現在|Bây giờ'),O0=KV('袋子外觀|bề ngoài túi;袋子的外觀|bề ngoài túi;袋子表面|bề mặt túi;袋子的表面|bề mặt túi;產品外觀|bề ngoài sản phẩm;產品表面|bề mặt sản phẩm;袋子|túi;袋口|miệng túi;袋邊|mép túi;裁邊|mép cắt;邊緣|mép;紙管|ống giấy;捲料|cuộn;膜面|bề mặt màng;表面|bề mặt;產品|sản phẩm;成品|thành phẩm;樣品|mẫu;外觀|ngoại quan;封口|đường hàn;背封|đường hàn lưng;下封|đường hàn đáy;夾鏈|khóa kéo;外箱|thùng ngoài;標籤|nhãn'),B0=KV('這批|lô này;這卷|cuộn này;這箱|thùng này;這個|cái này'),J0=m=>[...m.keys()].join('|'),
+  RP=new RegExp(`^(${J0(T0)})?(?:我們?|我有)?(?:(?:產品|成品)(?=檢驗|檢查|抽驗))?(檢驗|檢查|抽驗)?(${J0(B0)})?的?(${J0(O0)})?(?:時|上|上面)?(有沒有|是否有|發現有|沒發現|沒有發現|未發現|發現|沒有|無|都有|有)(${J0(D0)})(嗎|了)?$`);
+// 「袋子毛邊有問題」「這批色差很嚴重」：缺陷在前、程度在後
+const RQ=new RegExp(`^(${J0(T0)})?(?:我們?)?(?:(?:產品|成品)(?=檢驗|檢查|抽驗))?(檢驗|檢查|抽驗)?(${J0(B0)})?的?(${J0(O0)})?的?(${J0(D0)})(有問題|太多|很多|非常多|很嚴重|太嚴重|嚴重|不合格)了?$`);
+function degree(k){const m=RQ.exec(k);if(!m||!(m[3]||m[4])||/問題|異常/.test(m[5]))return'';const[,T,C,B,O,D,L]=m,d0=D0.get(D),d=d0.replace('hiện tượng ',''),v=d!==d0||D==='毛邊',b=B?B0.get(B):'',o=O?O0.get(O):'',s=o&&b?(B==='這個'?o+' này':(B==='這批'&&O==='袋子'?'lô túi này':`${o} của ${b}`)):o||b,p=(T?T0.get(T)+' ':'')+(C?'kiểm tra sản phẩm, ':''),
+  x=L==='有問題'?`bị lỗi ${d}`.replace('lỗi lỗi','lỗi'):L==='不合格'?`không đạt vì ${v&&d!=='bavia'?'bị':'có'} ${d}`:/嚴重/.test(L)?`${v?'bị':'có'} ${d} ${L==='太嚴重'?'quá ':''}nghiêm trọng`:v&&d!=='bavia'?`bị ${d} ${L==='太多'?'quá ':''}nhiều`:`có ${L==='太多'?'quá ':''}nhiều ${d}`,r=`${p}${s} ${x}`;return r[0].toUpperCase()+r.slice(1)}
+// 「這批背封強度不夠」
+const S0=KV('背封|đường hàn lưng;下封|đường hàn đáy;封口|đường hàn;熱封|đường hàn nhiệt;貼合|lớp ghép;剝離|bóc tách'),RS=new RegExp(`^(${J0(B0)})?(?:袋子)?的?(${J0(S0)})的?強度(不夠|不足|太低|太弱|不合格|有問題)$`);
+function strong(k){const m=RS.exec(k);if(!m)return'';const b=m[1]?(m[1]==='這個'?' của túi này':' của '+B0.get(m[1])):'';return`Độ bền ${S0.get(m[2])}${b} ${m[3]==='不合格'?'không đạt':m[3]==='有問題'?'có vấn đề':/太/.test(m[3])?'quá thấp':'không đủ'}`}
+// 「不良率要在0.5%以下」「溫度不能超過180度」：以上、以下、不超過都含那個數字；超過、低於不含
+const M0=KV('養生時間|thời gian ủ;養生溫度|nhiệt độ ủ;層間強度|độ bền giữa các lớp;剝離強度|độ bền bóc tách;不良率|tỷ lệ lỗi;厚度|độ dày;寬度|chiều rộng;長度|chiều dài;溫度|nhiệt độ;熱封溫度|nhiệt độ hàn;濕度|độ ẩm;速度|tốc độ;壓力|áp suất;張力|lực căng;靜電|tĩnh điện;重量|trọng lượng;數量|số lượng;背封強度|độ bền đường hàn lưng;下封強度|độ bền đường hàn đáy;封口強度|độ bền đường hàn;熱封強度|độ bền hàn nhiệt;接著力|độ bám dính;殘留溶劑|dung môi tồn dư'),
+  U0=KV('%|%;％|%;度|độ;個|cái;公斤|kg;公克|g;公分|cm;公厘|mm;公尺|m;米|m;卷|cuộn;箱|thùng;分鐘|phút;秒|giây;小時|giờ;天|ngày'),NU='(\\d+(?:\\.\\d+)?)(%|％|μm|um|mm|cm|kg|kgf|gf|kV|N|g|m|公斤|公克|公分|公厘|公尺|分鐘|小時|度|個|米|卷|箱|秒|天)?',
+  val=(n,u)=>n+(u?(u==='%'||u==='％'?'':' ')+(U0.get(u)||u):''),OP={超過:'vượt quá',高於:'cao hơn',低於:'thấp hơn',大於:'lớn hơn',小於:'nhỏ hơn'},
+  RL=new RegExp(`^(${J0(B0)})?的?(${J0(M0)})(要|必須|需要|應該|應)?(?:控制)?在?(不能|不可以|不可|不要|不得)?(不超過|不低於|超過|高於|低於|大於|小於)?${NU}(以上|以下|以內)?$`);
+function limit(t){const m=RL.exec(t.replace(/\s+|[。.？?！!]+$/g,'').replace(/百分之(\d+(?:\.\d+)?)/,'$1%'));if(!m)return'';const[,B,M,must,neg,op,n,u,end]=m,v=val(n,u);if(!op&&!end||op&&end||neg&&(!op||op[0]==='不'))return'';
+  const b=!B?'':B==='這個'?' của cái này':' của '+B0.get(B),s=M0.get(M)+b,c=must?'phải ':'';
+  const r=neg?`không được ${OP[op]} ${v}`:end==='以上'?`${c}từ ${v} trở lên`:op==='不低於'?`không ${must?'được ':''}thấp hơn ${v}`:end||op==='不超過'?(must?`không được vượt quá ${v}`:`không quá ${v}`):`${c}${OP[op]} ${v}`;return s[0].toUpperCase()+s.slice(1)+' '+r}
+// 養生、各製程前後的確認：「這個要入養生」「養生後要再確認外觀跟層間強度」
+const B1=new Map([...B0,['這些','những cái này'],['這','cái này']]),N1=new Map([...M0,...O0,...KV('顏色|màu sắc;尺寸|kích thước;套印|độ chồng màu;氣味|mùi;毛邊|bavia;氣泡|bọt khí;刮傷|vết xước;張數|số tấm;品質|chất lượng;包裝|bao bì;圖案|hình in')]),
+  W1=KV('養生|ủ;積層|ghép màng;貼合|ghép màng;印刷|in;塗膠|phủ keo;裁切|cắt;分條|chia cuộn;製袋|làm túi;出貨|xuất hàng;包裝|đóng gói;開機|chạy máy;換料|thay vật liệu'),
+  MU={要:'cần ',需要:'cần ',必須:'phải ',應該:'nên ',請:'vui lòng ',要先:'cần ',請先:'vui lòng '},up=s=>s[0].toUpperCase()+s.slice(1),JB=J0(B1),JN=[...N1.keys()].sort((a,b)=>b.length-a.length).join('|'),LI=`(?:${JN})(?:(?:跟|和|與|及|還有|、)(?:${JN}))*`,CK='確認|檢查|檢驗|量測|測試|測量|量|測',
+  R1=new RegExp(`^(${JB})?(?:袋子|捲料|產品|材料)?(已經|還沒|尚未|可以|先不要|不要|不能|要先|請先|需要|必須|應該|要|請)?(?:再)?(?:送|拿|放)?(?:入|進|到|送|放)(?:去)?(?:養生室?|熟成室?)(?:裡)?(了|嗎)?$`),
+  R2=new RegExp(`^(${JB})?(?:(${J0(W1)})(?:完成|完|好)?(之後|以後|後|之前|以前|前))?(?:的)?(請先|要先|請|需要|必須|應該|要)?(再次|重新|再)?(${CK})(?:一下)?(${LI})(?:一次|一下)?$`),
+  R3=new RegExp(`^(${JB})?的?(${LI})(請|需要|必須|應該|要)(再次|重新|再)?(${CK})(?:一次|一下)?$`),
+  R4=new RegExp(`^(${JB})?的?(${J0(M0)})(太高|太低|太長|太短|太快|太慢|太大|太小|太厚|太薄|不夠|不足|不穩定|正常|異常|合格|不合格)了?$`),V4={太高:'quá cao',太低:'quá thấp',太長:'quá dài',太短:'quá ngắn',太快:'quá nhanh',太慢:'quá chậm',太大:'quá lớn',太小:'quá nhỏ',太厚:'quá cao',太薄:'quá thấp',不夠:'không đủ',不足:'không đủ',不穩定:'không ổn định',正常:'bình thường',異常:'bất thường',合格:'đạt',不合格:'không đạt'},
+  R5=new RegExp(`^(${JB})?(請|需要|必須|應該|要)?養生(請|需要|必須|應該|要)?${NU}(以上)?$`),
+  list=s=>{const a=s.match(new RegExp(JN,'g')).map(x=>N1.get(x));return a.length<2?a[0]:a.slice(0,-1).join(', ')+' và '+a[a.length-1]};
+function proc(t){const k=t.replace(/\s+|[。.？?！!]+$/g,'');let m;const su=B=>B?B1.get(B)+' ':'';
+  if(m=R1.exec(k)){const[,B,A,Q]=m,d='đưa vào phòng ủ';if(Q==='嗎')return A&&!/已經|可以/.test(A)?'':up(su(B)+(A==='可以'?`có thể ${d} chưa?`:`đã ${d} chưa?`));const n={已經:'đã ',還沒:'chưa ',尚未:'chưa ',可以:'có thể ',先不要:'tạm thời đừng ',不要:'đừng ',不能:'không được '}[A]??MU[A]??(Q?'đã ':'');return up(su(B)+n+d)+(/先$/.test(A||'')?' trước':Q&&!/đã|chưa/.test(n)?' rồi':'')}
+  if(m=R2.exec(k)){const[,B,w,p,A,re,c,L]=m;if(!B&&!w&&!A&&!re&&!/跟|和|與|及|還有|、/.test(L))return'';const v=/確|檢|試/.test(c)?'kiểm tra':'đo',tm=w?(/後/.test(p)?`sau khi ${W1.get(w)}${w==='養生'?' xong':''}`:`trước khi ${W1.get(w)}`):'';
+    return up((B?su(B)+(tm?tm+', ':''):tm?tm+', ':'')+(MU[A]||'')+v+(re?' lại':'')+' '+list(L)+(/先$/.test(A||'')?' trước':''))}
+  if(m=R3.exec(k)){const[,B,L,A,re,c]=m;return up(`${MU[A]}${/確|檢|試/.test(c)?'kiểm tra':'đo'}${re?' lại':''} ${list(L)}${B?' của '+B1.get(B):''}`)}
+  if(m=R4.exec(k))return up(`${M0.get(m[2])}${m[1]?' của '+B1.get(m[1]):''} ${m[2]==='厚度'&&m[3]==='太厚'?'quá dày':m[2]==='厚度'&&m[3]==='太薄'?'quá mỏng':V4[m[3]]}`);
+  if(m=R5.exec(k)){const[,B,a,b,n,u,en]=m;if(!u)return'';return up(`${su(B)}${MU[a||b]||''}ủ ${en?`từ ${val(n,u)} trở lên`:val(n,u)}`)}
+  if(m=/^(.*?)(?:正在|還在|已經)?養生(中|完成|完|好)(了)?(嗎)?$/.exec(k)){const b=m[1];if(!b||B1.has(b)){if(m[4])return up(su(b)+'ủ xong chưa?');return up(su(b)+(m[2]==='中'?'đang ủ':'đã ủ xong'))}}
+  return''}
+const RB2=new RegExp(`(?:在)?${NU}\\s*(以上|以下|以內)`,'g');
+function report(t){t=t.replace(/[、，]?有無(?!異常$|問題$)|[、，]?有無(?=異常$|問題$)/g,'有沒有');const lm=limit(t)||proc(t);if(lm)return lm;const rq=/^請(?:幫我|先|再)?(?=檢查|檢驗|抽驗|確認)/;if(rq.test(t)){const r=report(t.replace(rq,'').replace(/^確認/,'檢查'));return /^Kiểm tra xem/.test(r)?'Vui lòng k'+r.slice(1):''}const k=t.replace(/[\s。.？?！!]+/g,''),g=strong(k)||degree(k);if(g)return g;if(/^(請|那就?)?先(不要|別|不能)出貨$/.test(k))return'Tạm thời đừng xuất hàng';const m=RP.exec(k);if(!m||!(m[2]||m[3]||m[4]))return'';const[,T,C,B,O,H,D,Q]=m,d=D0.get(D),b=B?B0.get(B):'',o=O?O0.get(O):'',s=o&&b?(B==='這個'?o+' này':(B==='這批'&&O==='袋子'?'lô túi này':`${o} của ${b}`)):o||b,q=/有沒有|是否/.test(H)||Q==='嗎',no=!q&&/沒|無|未/.test(H),p=T?T0.get(T)+' ':'';
+  const r=C?(q?`${p}kiểm tra xem ${s?s+' ':''}có ${d} không`:`${p}kiểm tra${s?' '+s:''}, ${no?'không phát hiện':'phát hiện có'} ${d}`):q?`${p}${s} có ${d} không?`:/發現/.test(H)?(no?`${p}không phát hiện ${d} ở ${s}`:`${p}phát hiện ${s} có ${d}`):`${p}${s} ${no?'không có':'có'} ${d}`;return r[0].toUpperCase()+r.slice(1)}
+
+// 長句拆段：回傳 [原文, 固定翻譯或空字串]；沒有認得的就回傳 null，整句一起翻
+const fix2=(c,l)=>fixed(c,l)||(l==='zh'&&report(c))||(l==='zh'&&!/^請/.test(c)?fixed('請'+c,l):'');
+function seg(c,d=0){if(d>4)return null;const f=fix2(c,'zh');if(f)return[[c,f]];for(let i=c.length-3;i>=3;i--){const a=c.slice(0,i),g=fix2(a,'zh');if(!g||/^(嗎|的|了|過|呢|吧|就)/.test(c.slice(i)))continue;const r=seg(c.slice(i).replace(/^(然後|所以|並且|而且|接著|之後|那|也)/,''),d+1);if(r)return[[a,g],...r]}return null}
+function parts(text,l){const out=[],add=(a,f)=>{a=a.trim();if(!norm(a))return;const p=out[out.length-1];if(!f&&p&&!p[1])p[0]+=(l==='zh'?'，':', ')+a;else out.push([a,f])};
+  const cmd=l==='zh'&&!/如果|要是|假如|為什麼|是否|有沒有人|[嗎呢][？?]?$/.test(text)?[...mine,...Object.values(CATS).flatMap(pairs)].map(p=>[p[0].replace(/[？?。]/g,''),p[1]]).filter(p=>p[0].length>4&&/^請|不要/.test(p[0])).sort((a,b)=>b[0].length-a[0].length):[];
+  for(const c of text.split(/[，,。；;！!？?\n]+/)){if(!norm(c))continue;const f=fix2(c.trim(),l);if(f){add(c,f);continue}const sg=l==='zh'&&c.length<50&&seg(c.trim());if(sg){sg.forEach(x=>add(x[0],x[1]));continue}
+    const h=cmd.find(p=>{const i=c.indexOf(p[0]);return i>=0&&!/[不沒別說叫的]$/.test(c.slice(0,i))&&!/^[的嗎過了]/.test(c.slice(i+p[0].length))});
+    if(h){const i=c.indexOf(h[0]);for(const x of[c.slice(0,i),c.slice(i+h[0].length)].map((x,k)=>[x,k])){if(x[1])add(h[0],h[1]);const g=norm(x[0])?fix2(x[0].trim(),l):'';add(x[0],g)}}else add(c,'')}
+  return out.some(p=>p[1])?out:null}
+async function whole(text,l){const P=parts(text,l);if(!P)return{r:await trans(text,l),chk:text};
+  const R=await Promise.all(P.map(p=>p[1]||trans(p[0],l))),end=oth(l)==='vi'?'. ':'。',cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+  return{r:R.map(x=>cap(x.trim().replace(/[.。!！]+$/,''))).map(x=>/[?？]$/.test(x)?x+(end==='. '?' ':''):x+end).join('').trim(),chk:text,pr:P.map((p,i)=>[p[0],R[i],p[1]]).filter(x=>!x[2])}}
+
+
+/* 線上翻譯：先 Google，再 MyMemory；每個失敗都換下一個，全部再試一次 */
+const G={zh:'zh-TW',vi:'vi'},M={zh:'zh-TW',vi:'vi-VN'},oth=l=>l==='zh'?'vi':'zh';
+async function getj(u){const c=new AbortController,w=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{signal:c.signal,referrerPolicy:'no-referrer',credentials:'omit'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(w)}}
+const ENG=[async(t,l)=>{const d=await getj(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${G[l]}&tl=${G[oth(l)]}&dt=t&q=${encodeURIComponent(t)}`);return(d?.[0]||[]).map(x=>x?.[0]||'').join('')},
+  async(t,l)=>{const d=await getj(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${M[l]}|${M[oth(l)]}`),o=d?.responseData?.translatedText||'';if(+d?.responseStatus!==200||/MYMEMORY WARNING|QUERY LENGTH|INVALID/i.test(o))throw Error('mm');return o}];
+/* DeepL：經過自己的 Supabase 中轉（金鑰在那裡，不在網頁），只有接上雲端的手機能用；不行就退回 Google */
+const SB={url:'https://bjmalyxsifjdebrdejnu.supabase.co',key:'sb_publishable_qpqDqXptuH4pA2VU_4393g_H-Xa5kk_'};let dlOff=0,dlTok=null,SRC='';
+async function dlKey(){if(dlTok!==null)return dlTok;const c=await new Promise(ok=>{const r=indexedDB.open('twnlami_qc');r.onupgradeneeded=()=>{r.transaction.abort()};r.onerror=()=>ok(null);r.onsuccess=()=>{const d=r.result,end=v=>{d.close();ok(v)};try{const q=d.transaction('meta').objectStore('meta').get('cfg');q.onsuccess=()=>end(q.result||null);q.onerror=()=>end(null)}catch(x){end(null)}}});
+  if(!c||!c.clk||(c.sbUrl&&c.sbUrl!==SB.url))return dlTok='';const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c.clk+'|auth'));return dlTok=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function deepl(t,l){if(Date.now()<dlOff)throw Error('off');const tok=await dlKey();if(!tok)throw Error('no');
+  if(l==='zh')t=t.replace(RB2,(_,n,u,w)=>(w==='以上'?'至少':'不超過')+n+(u||''));const c=new AbortController,w=setTimeout(()=>c.abort(),9000);
+  try{const r=await fetch(SB.url+'/rest/v1/rpc/qx_tr',{method:'POST',signal:c.signal,cache:'no-store',referrerPolicy:'no-referrer',headers:{apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'},body:JSON.stringify({tok,txt:t,dir:l})});if(!r.ok)throw Error(r.status);const j=await r.json();if(j&&j.t)return j.t.trim();throw Error(j&&(j.e||'bad'))}
+  catch(x){dlOff=Date.now()+(/^(404|key|setup|quota|bad)$/.test(x.message)?6e5:x.message==='input'?0:6e4);throw x}finally{clearTimeout(w)}}
+async function trans(t,l){try{const r=await deepl(t,l);SRC='DeepL';return r}catch(e){const r=await online(terms(t,l),l);SRC='Google';return r}}
+async function online(t,l){for(let n=0;n<2;n++)for(const f of ENG){try{const o=(await f(t,l)).trim();if(o)return o}catch(e){}}throw Error('fail')}
+// 否定或數字對不起來，就提醒再確認
+const NO={zh:/不|沒|未|無|勿|別/,vi:/không|chưa|đừng|chẳng|chớ|thiếu|cấm/i},CN='零一二三四五六七八九';
+const nums=s=>(s.match(/\d+(?:[.,]\d+)*/g)||[]).map(x=>x.replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.'));
+function risky(a,l,b){const o=oth(l);
+  if(l==='zh'){if(/不要|請勿|不可以|不准/.test(a)&&!/đừng|không|cấm|chớ/i.test(b))return'neg';let x=a;for(const[z,v]of TERM)if(x.includes(z)){x=x.split(z).join(' ');if(!b.toLowerCase().includes(v.toLowerCase()))return'term:'+z}}
+  if(NO[l].test(a.replace(/不良品?|分別|特別|無塵|差不多|有沒有|有無|(.)不\1/g,''))&&!NO[o].test(b))return'neg';const n=nums(b);return nums(a).some(x=>!n.includes(x))?'num':''}
+
+
+// 送到外面之前，先把編號、英文名稱、公司名稱換成代號，翻完再換回來；代號少一個就不採用
+const MEAS=/^\d+(?:\.\d+)?(?:[x*]\d+(?:\.\d+)?)*(?:mm|cm|m|um|kg|g|kgf|gf|n|kv|pcs|m2|c)?$/i;
+function hide(s,l,K){const put=x=>{K.push(x);return'QX'+K.length};
+  s=s.replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+|https?:\/\/\S+/g,put).replace(/((?:客戶|廠商|品名|品號|料號|工單|工號|訂單|訂號|批號|khách hàng|mã hàng)(?:名稱|號碼|號)?\s*[：:]\s*)([^\s，。,、；;：:]+)/gi,(_,a,b)=>a+put(b)).replace(/[\u4e00-\u9fff]{2,10}(?:股份有限公司|有限公司|企業社|實業)|Công ty(?: [A-ZĐ][^\s,.;]*)+/g,put);
+  s=s.replace(/[A-Za-z0-9]+(?:[-_/.][A-Za-z0-9]+)*/g,(x,i,a)=>/^QX\d+$/.test(x)||!/\d/.test(x)||/[\u00c0-\u1ef9]/.test((a[i-1]||'')+(a[i+x.length]||''))?x:x.length>=4&&!(MEAS.test(x)&&x.replace(/\D/g,'').length<6)?put(x):x);
+  return l==='zh'?s.replace(/[A-Z][A-Za-z&]{2,}(?: [A-Z][A-Za-z&]+)*/g,x=>put(x)):s}
+const show=(s,K)=>{for(let n=K.length;n;n--){const r=new RegExp('QX ?'+n+'(?!\\d)','gi');if((s.match(r)||[]).length!==1)return'';s=s.replace(r,()=>K[n-1])}return s};
+const bits=s=>{if(s.length<=280)return[s];const o=[];for(const x of s.match(/[^。；;！!？?.]+[。；;！!？?.]*/g)||[s]){if(o.length&&(o[o.length-1]+x).length<=280)o[o.length-1]+=x;else o.push(x)}return o};
+return async t=>{const l=/[\u3400-\u9fff]/.test(t)?'zh':'vi';t=t.trim();if(l==='zh')t=t.replace(/(\d)[,，](?=\d{3}(?!\d))/g,'$1');
+  const f=fixed(t,l)||(l==='zh'&&!/[，,；;\n]|[。！!？?]./.test(t)&&report(t));if(f)return{v:f.replace(/[.。]$/,''),src:'',w:''};
+  const K=[],m=hide(t,l,K),o=[];let w='';SRC='';for(const x of bits(m)){const q=await whole(x,l);o.push(q.r);for(const[a,b]of q.pr||[[x,q.r]])w=w||risky(a,l,b)}
+  const r=show(o.join(' '),K);if(!r)throw Error('編號沒有翻好，請自己填 / Mã số chưa dịch đúng, hãy tự nhập');return{v:r.trim().replace(/[.。]$/,''),src:SRC,w}}
 })();
+// 先用派工固定用語，其餘交給 QTR；回傳 {v 譯文, src 來源, w 提醒}
+async function trAll(t){const S=new Set;let w='';const z=await mixTr(t,async x=>{const q=await QTR(x);if(q.src)S.add(q.src);w=w||q.w;return q.v});return z&&{v:z.v,src:[...S].join('、'),w:w||(z.neg?'neg':'')}}
+const trWarn=(w,vi)=>!w?'':w==='num'?'⚠ 數字和原文不同，請核對 / Số liệu khác bản gốc, hãy kiểm tra':w==='neg'?'⚠「不」或「沒有」可能沒翻出來，請核對 / Chữ "không" có thể bị dịch thiếu, hãy kiểm tra':'⚠「'+w.slice(5)+'」可能翻得不準，請核對 / Từ này có thể dịch chưa chuẩn, hãy kiểm tra';
+if('caches'in self)caches.delete('dispatch-tr-v1').catch(()=>{}); // 舊的離線翻譯檔約 130 MB，不再使用
 function trBox(note,out,task){
  let rev=0,timer,auto='',manual=false,source=note.value.trim();
  const tip=h('p',{class:'mute trtip',role:'status'}),status=t=>tip.textContent=t;
@@ -993,15 +1311,14 @@ function trBox(note,out,task){
  clearTimeout(timer);const id=++rev,s=note.value.trim();
  if(!s){status('請先輸入原文 / Nhập nội dung');return}
  if(manual&&out.value.trim()&&!confirm('覆蓋手動譯文？ / Ghi đè bản dịch thủ công?'))return;
- source=s;manual=false;btn.hidden=true;set('');status('準備翻譯 / Đang chuẩn bị…');
+ source=s;manual=false;btn.hidden=true;set('');status('翻譯中… / Đang dịch…');
  const valid=()=>id===rev&&s===note.value.trim()&&!manual&&note.isConnected;
- try{const z=await mixTr(s,x=>fullTranslate(x,t=>{if(valid())status(t)},valid));
+ try{const z=await trAll(s);
  if(!valid()||!z)return;
  const v=z.v;set(v);
- if(!z.ml){status('✓ 固定用語，已直接對照 / Đã dịch theo từ cố định');return}
- const numbers=x=>(x.normalize('NFKC').match(/[0-9]+(?:[.,][0-9]+)*/g)||[]).join('|');
- status(numbers(s)!==numbers(v)?'⚠ 數字和原文不同，請核對 / Số liệu khác bản gốc, hãy kiểm tra':z.neg?'⚠ 原文有「沒有／尚未」，譯文可能漏掉，請核對 / Câu gốc có "không/chưa", hãy kiểm tra bản dịch':'');
- }catch(e){if(valid()){btn.hidden=false;status((navigator.onLine===false?'網路已中斷 / Mất kết nối · ':'翻譯失敗，不影響送出 / Chưa dịch được, vẫn có thể gửi · ')+e.message)}}
+ if(!z.src){status('✓ 固定用語，已直接對照 / Đã dịch theo từ cố định');return}
+ status(trWarn(z.w)||'✓ 自動翻譯（'+z.src+'） / Dịch tự động');
+ }catch(e){if(valid()){btn.hidden=false;status((navigator.onLine===false?'網路已中斷 / Mất kết nối · ':'翻譯失敗，不影響送出 / Chưa dịch được, vẫn có thể gửi · ')+(e.message==='fail'?'':e.message))}}
  };
  function changed(){
  clearTimeout(timer);rev++;
@@ -1228,7 +1545,7 @@ function safeCard(){const n=jobs().length,last=+lsGet('dispatchBackup')||0,e1=er
     box('更改主管密碼',h('p',{class:'mute'},'會下載一份新的 index.html，上傳到 GitHub 就完成更改。忘記密碼沒有人能找回，請先下載備份。'),p0.el,p3.el,p4.el,e3,b3),
     staffBox(box),
     box('操作日誌',...audBox(),(()=>{const l=read('dispatchLog',[]);return l.length?l.slice(0,300).map(x=>h('div',{class:'hist',style:'padding:8px 0;overflow-wrap:anywhere'},h('b',{},x.a),h('span',{class:'mute'},'　'+full(x.t)),x.d&&h('div',{class:'mute',style:'margin:0'},x.d))):h('p',{class:'mute'},'還沒有紀錄。')})()),on&&h('button',{type:'button',class:'alt',onclick:()=>lockNow()},'登出'))}
-function settings(){shortOk().then(y=>{const m=document.querySelector('#shortset summary small'),z=$('shortst');if(y&&m&&z){m.textContent='✅ 已啟用';z.textContent='✅ 已啟用，之後的派工連結會自動變短。'}}).catch(()=>{});const N=l=>l.filter(x=>x.active).length+' 人',sc=t=>h('p',{class:'sec narrow'},t),tn=Object.keys(trust()).filter(k=>!(acct()[k]||{}).p).length;setTimeout(acctPull,300);return[h('div',{class:'narrow'},h('h1',{},'設定'),h('p',{class:'mute'},'外觀版本 2027/1/1')),sc('工作與名單'),fold(menuCard(),menu().reduce((n,g)=>n+g.items.length,0)+' 項'),fold(roster('staff','負責人',D.staff),N(D.staff)),acctFold(),fold(roster('boss','專責主管',D.bosses),N(D.bosses)),fold(trustCard(),tn+' 人'),fold(qrCard(),'給同事掃描加好友'),sc('自動連線'),fold(dbCard(),dbOn()?'已開啟':''),fold(formSet(),'',!formCfg()||formCfg().off),fold(hookSet()),fold(trSet()),fold(shortSet(),SHORT.ok?'✅ 已啟用':'⚪ 未啟用，連結會比較長'),sc('資料安全'),fold(safeCard(),staff()?'備份、密碼、操作日誌':'尚未設定員工密碼',!staff()),
+function settings(){shortOk().then(y=>{const m=document.querySelector('#shortset summary small'),z=$('shortst');if(y&&m&&z){m.textContent='✅ 已啟用';z.textContent='✅ 已啟用，之後的派工連結會自動變短。'}}).catch(()=>{});const N=l=>l.filter(x=>x.active).length+' 人',sc=t=>h('p',{class:'sec narrow'},t),tn=Object.keys(trust()).filter(k=>!(acct()[k]||{}).p).length;setTimeout(acctPull,300);return[h('div',{class:'narrow'},h('h1',{},'設定'),h('p',{class:'mute'},'版本 2027/1/1・新翻譯')),sc('工作與名單'),fold(menuCard(),menu().reduce((n,g)=>n+g.items.length,0)+' 項'),fold(roster('staff','負責人',D.staff),N(D.staff)),acctFold(),fold(roster('boss','專責主管',D.bosses),N(D.bosses)),fold(trustCard(),tn+' 人'),fold(qrCard(),'給同事掃描加好友'),sc('自動連線'),fold(dbCard(),dbOn()?'已開啟':''),fold(formSet(),'',!formCfg()||formCfg().off),fold(hookSet()),fold(trSet()),fold(shortSet(),SHORT.ok?'✅ 已啟用':'⚪ 未啟用，連結會比較長'),sc('資料安全'),fold(safeCard(),staff()?'備份、密碼、操作日誌':'尚未設定員工密碼',!staff()),
 h('p',{class:'mute narrow'},dbOn()?'單子和名單已同步到雲端，清除瀏覽資料後重新登入就會回來。'+(linked()?'OneDrive 也有一份備份。':'建議定期到「備份與安全」下載備份。'):linked()?'單子和名單會同步到你的 OneDrive。需要另外留存時，可到「紀錄」匯出 Excel。':'單子和名單只存在這個瀏覽器，清除瀏覽資料就會不見。請連接 OneDrive，或定期到「紀錄」匯出 Excel。')]}
 async function boot(){let x=location.hash;if(/^#(?!e=|d=|r=|u=|p=|q=|a=|g=).*\bstate=/.test(x)){AUTH=new URLSearchParams(x.slice(1));history.replaceState(null,'',location.pathname);x=''}if(x.startsWith('#r=')){$('ttl').textContent='工作回報';document.title='工作回報';app.replaceChildren(h('div',{class:'card narrow',id:'oldlink'},B('這是舊的派工連結，已經停用。請主管重新傳送一次。','Liên kết cũ này đã ngừng sử dụng. Vui lòng nhờ quản lý gửi lại.')));return}if(/^#[edpqag]=/.test(x)){secTip(true);return openJob(x)}
   if(!MEM&&!await resume())return lockScreen(boot);
